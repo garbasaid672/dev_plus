@@ -2,7 +2,7 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\User;
+use App\Models\User; // Importation du modele pour la gestion des comptes users
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -24,12 +24,12 @@ class Comptes extends Page implements HasTable
 
     protected static ?int $navigationSort = 1;
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group'; // Protection de la page de gestion des comptes users
 
     protected string $view = 'filament.pages.comptes';
 
     public function table(Table $table): Table
-    {
+    { // Page de gestion des comptes utilisateurs
         return $table
             ->query(User::query())
             ->columns([
