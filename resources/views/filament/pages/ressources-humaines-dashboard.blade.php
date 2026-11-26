@@ -51,7 +51,7 @@
         </div>
 
         <div class="mt-5">
-            <x-filament::button :href="$accountsUrl" color="gray" icon="heroicon-o-user-group">
+            <x-filament::button :href="$accountsUrl" color="gray" icon="heroicon-o-user-group" tag="a">
                 Gérer les comptes
             </x-filament::button>
         </div>

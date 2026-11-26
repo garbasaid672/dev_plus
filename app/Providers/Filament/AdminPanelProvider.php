@@ -35,6 +35,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('DEV_PLUS')
             ->colors([
                 'primary' => Color::Blue,
+                'gray' => Color::Slate,
+                'warning' => Color::Orange,
             ])
             ->widgets([
                 AccountWidget::class,
@@ -57,9 +59,6 @@ class AdminPanelProvider extends PanelProvider
                     ->isActiveWhen(fn (): bool => request()->routeIs(
                         filament()->getCurrentPanel()->generateRouteName('auth.profile'),
                     )),
-            ])
-            ->colors([
-                'primary' => Color::Blue,
             ])
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

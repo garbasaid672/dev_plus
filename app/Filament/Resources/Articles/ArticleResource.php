@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Filament\Resources\Articles;
+
 // Les imports necessaures pour le fonctionnement de la ressources Article
 use App\Filament\Resources\Articles\Pages\ManageArticles;
 use App\Models\Article;
@@ -21,7 +22,9 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-//Pour la gestion des articles dans l'interface d'administration de Filament, nous definissons la classe ArticleRessource qui etend la classe ressource de filament.
+use Illuminate\Support\Str;
+
+// Pour la gestion des articles dans l'interface d'administration de Filament, nous definissons la classe ArticleRessource qui etend la classe ressource de filament.
 class ArticleResource extends Resource
 {
     protected static ?string $model = Article::class;
@@ -93,13 +96,25 @@ class ArticleResource extends Resource
                     ->label('Photo')
                     ->disk('public')
                     ->visibility('public')
+                    ->imageSize(64)
                     ->square(),
-                TextColumn::make('title')->label('Titre')->searchable()->sortable(),
+                TextColumn::make('title')
+                    ->label('Titre')
+                    ->description(fn (Article $record): ?string => filled($record->excerpt)
+                        ? Str::limit($record->excerpt, 90)
+                        : null)
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('category.name')->label('Catégorie')->sortable(),
                 TextColumn::make('status')
                     ->label('Statut')
                     ->badge()
-                    ->color(fn (string $state): string => $state === 'published' ? 'success' : 'gray'),
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'published' => 'Publié',
+                        'draft' => 'Brouillon',
+                        default => $state,
+                    })
+                    ->color(fn (Article $record): string => $record->status === 'published' ? 'success' : 'warning'),
                 TextColumn::make('published_at')->label('Publication')->dateTime()->sortable(),
                 TextColumn::make('created_at')->label('Créé le')->dateTime()->sortable(),
             ])
@@ -111,6 +126,7 @@ class ArticleResource extends Resource
                         'published' => 'Publié',
                     ]),
             ])
+            ->defaultSort('created_at', 'desc')
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make(),

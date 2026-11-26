@@ -4,24 +4,31 @@
 @source '../../../../resources/views/filament/**/*';
 
 .fi-sidebar {
-    background-color: #0f172a;
+    background-color: #1b1f29;
 }
 
 .fi-sidebar .fi-sidebar-header {
-    background-color: #0a1020;
-    box-shadow: none;
+    background-color: #151922;
+    border-bottom: 1px solid rgb(255 255 255 / 8%);
 }
 
-.fi-sidebar .fi-sidebar-group-label,
+.fi-sidebar .fi-sidebar-group-label {
+    color: #a7afbd;
+}
+
 .fi-sidebar .fi-sidebar-item-label,
 .fi-sidebar .fi-sidebar-item-btn > .fi-icon {
-    color: #fff;
+    color: #e2e8f0;
 }
 
 .fi-sidebar .fi-sidebar-item-btn:hover,
-.fi-sidebar .fi-sidebar-item-btn:focus-visible,
+.fi-sidebar .fi-sidebar-item-btn:focus-visible {
+    background-color: rgb(255 255 255 / 8%);
+}
+
 .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    background-color: rgb(255 255 255 / 16%);
+    background-color: rgb(37 99 235 / 22%);
+    box-shadow: inset 3px 0 0 #f97316;
 }
 
 .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
@@ -29,7 +36,6 @@
     color: #fff;
 }
 
-/* Boutons de réduction / ouverture de la sidebar */
 .fi-sidebar .fi-icon-btn,
 .fi-sidebar .fi-sidebar-collapse-btn,
 .fi-sidebar .fi-sidebar-open-collapse-sidebar-btn,
@@ -39,4 +45,41 @@
 
 .fi-sidebar .fi-icon-btn:hover {
     background-color: rgb(255 255 255 / 12%);
+}
+
+.fi-main-ctn {
+    background-color: #f3f5f9;
+}
+
+.dark .fi-main-ctn {
+    background-color: #101319;
+}
+
+.fi-topbar {
+    border-bottom: 2px solid rgb(249 115 22 / 75%);
+}
+
+.fi-ta-ctn,
+.fi-section {
+    border-radius: 1rem;
+}
+
+.fi-ta-ctn {
+    box-shadow: 0 8px 24px rgb(15 23 42 / 6%);
+}
+
+.fi-ta-table > thead > tr {
+    background-color: #eff6ff;
+}
+
+.fi-ta-table > tbody > tr:hover {
+    background-color: #f8fafc;
+}
+
+.dark .fi-ta-table > thead > tr {
+    background-color: #1e293b;
+}
+
+.dark .fi-ta-table > tbody > tr:hover {
+    background-color: rgb(255 255 255 / 4%);
 }

@@ -10,7 +10,7 @@ use Filament\Support\Icons\Heroicon;
 
 class Dashboard extends BaseDashboard
 {
-    protected static ?string $title = 'Accueil';
+    protected static ?string $title = 'Bienvenue sur votre tableau de bord';
 
     protected static ?string $navigationLabel = 'Accueil';
 

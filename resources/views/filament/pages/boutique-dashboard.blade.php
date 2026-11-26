@@ -73,14 +73,14 @@
         </div>
 
         <div class="mt-5">
-            <x-filament::button :href="$ordersUrl" color="gray" icon="heroicon-o-arrow-right">
+            <x-filament::button :href="$ordersUrl" color="gray" icon="heroicon-o-arrow-right" tag="a">
                 Gérer les commandes
             </x-filament::button>
         </div>
     </x-filament::section>
 
     <x-filament::section heading="Catalogue" description="Accédez à la gestion des articles publiés et des brouillons.">
-        <x-filament::button :href="$articlesUrl" color="gray" icon="heroicon-o-newspaper">
+        <x-filament::button :href="$articlesUrl" color="gray" icon="heroicon-o-newspaper" tag="a">
             Gérer les articles
         </x-filament::button>
     </x-filament::section>

@@ -9,11 +9,13 @@ use Filament\Resources\Pages\ManageRecords;
 class ManageArticles extends ManageRecords
 {
     protected static string $resource = ArticleResource::class;
-   // Page 
+
+    // Page
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()
+                ->label('Créer un article'),
         ];
     }
 }
