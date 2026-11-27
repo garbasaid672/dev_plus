@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\User;
 use App\Models\Withdrawal;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class WithdrawalService
@@ -31,6 +32,8 @@ class WithdrawalService
 
     public function create(User $user, int $amount, string $method, string $accountDetails): Withdrawal
     {
+        Gate::forUser($user)->authorize('create', Withdrawal::class);
+
         return DB::transaction(function () use ($user, $amount, $method, $accountDetails): Withdrawal {
             Order::query()
                 ->where('status', 'completed')

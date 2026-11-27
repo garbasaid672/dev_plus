@@ -21,6 +21,13 @@ class Portefeuille extends Page implements HasTable
 {
     use InteractsWithTable;
 
+    public static function canAccess(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && $user->isAdmin();
+    }
+
     protected static ?string $navigationLabel = 'Wallet';
 
     protected static ?string $title = 'Wallet';

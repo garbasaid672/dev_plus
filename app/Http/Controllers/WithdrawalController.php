@@ -3,15 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Withdrawal;
 use App\Services\WithdrawalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class WithdrawalController extends Controller
 {
     public function create(WithdrawalService $withdrawalService): View
     {
+        Gate::authorize('viewAny', Withdrawal::class);
+
         return view('withdrawals.create', [
             'balance' => $withdrawalService->getAvailableBalance(),
             'methods' => WithdrawalService::METHODS,

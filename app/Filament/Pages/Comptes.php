@@ -6,6 +6,7 @@ use App\Models\User; // Importation du modele pour la gestion des comptes users
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -28,10 +29,28 @@ class Comptes extends Page implements HasTable
 
     protected string $view = 'filament.pages.comptes';
 
+    public static function canAccess(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User
+            && in_array($user->role, [User::ROLE_ADMIN, User::ROLE_SUPERVISOR], true);
+    }
+
     public function table(Table $table): Table
     { // Page de gestion des comptes utilisateurs
+        $user = auth()->user();
+
+        abort_unless($user instanceof User, 403);
+
+        $accountsQuery = User::query();
+
+        if (! $user->isAdmin()) {
+            $accountsQuery->whereKey($user->getKey());
+        }
+
         return $table
-            ->query(User::query())
+            ->query($accountsQuery)
             ->columns([
                 TextColumn::make('name')
                     ->label('Nom')
@@ -41,17 +60,25 @@ class Comptes extends Page implements HasTable
                     ->label('Adresse e-mail')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('role')
+                    ->label('Rôle')
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        User::ROLE_ADMIN => 'Administrateur',
+                        User::ROLE_SUPERVISOR => 'Superviseur',
+                        default => $state,
+                    })
+                    ->badge(),
                 TextColumn::make('created_at')
                     ->label('Créé le')
                     ->dateTime()
                     ->sortable(),
             ])
-            ->headerActions([
+            ->headerActions($user->isAdmin() ? [
                 CreateAction::make()
                     ->label('Créer un compte')
                     ->schema($this->accountFormSchema()),
-            ])
-            ->recordActions([
+            ] : [])
+            ->recordActions($user->isAdmin() ? [
                 EditAction::make()
                     ->label('Modifier')
                     ->schema($this->accountFormSchema()),
@@ -59,7 +86,7 @@ class Comptes extends Page implements HasTable
                     ->label('Supprimer')
                     ->icon(Heroicon::OutlinedTrash)
                     ->visible(fn (User $record): bool => $record->getKey() !== auth()->id()),
-            ])
+            ] : [])
             ->emptyStateHeading('Aucun compte')
             ->emptyStateDescription('Créez un compte pour permettre à une personne de se connecter à l’administration.');
     }
@@ -88,6 +115,14 @@ class Comptes extends Page implements HasTable
                 ->dehydrated(fn (?string $state): bool => filled($state))
                 ->minLength(8)
                 ->maxLength(255),
+            Select::make('role')
+                ->label('Rôle')
+                ->options([
+                    User::ROLE_ADMIN => 'Administrateur',
+                    User::ROLE_SUPERVISOR => 'Superviseur',
+                ])
+                ->default(User::ROLE_SUPERVISOR)
+                ->required(),
         ];
     }
 }

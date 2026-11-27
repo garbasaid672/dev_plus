@@ -1,35 +1,36 @@
-<x-filament-panels::page>
+<!-- La page du dashbord de la boutique -->
+<x-filament-panels::page> 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <x-filament::section>
-            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Commandes ce mois-ci</p>
-            <p class="mt-2 text-3xl font-semibold text-gray-950 dark:text-white">
-                {{ number_format($ordersThisMonth, 0, ',', ' ') }}
-            </p>
-        </x-filament::section>
+    <x-filament::section class="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700">
+        <p class="text-sm font-medium text-blue-100">Commandes ce mois-ci</p>
+        <p class="mt-2 text-3xl font-semibold text-white">
+            {{ number_format($ordersThisMonth, 0, ',', ' ') }}
+        </p> 
+    </x-filament::section> 
 
-        <x-filament::section>
-            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Revenus confirmés ce mois-ci</p>
-            <p class="mt-2 text-3xl font-semibold text-gray-950 dark:text-white">
-                {{ number_format($revenueThisMonth, 0, ',', ' ') }} FCFA
-            </p>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Commandes terminées</p>
-        </x-filament::section>
+    <x-filament::section class="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700">
+        <p class="text-sm font-medium text-blue-100">Revenus confirmés ce mois-ci</p>
+        <p class="mt-2 text-3xl font-semibold text-white">
+            {{ number_format($revenueThisMonth, 0, ',', ' ') }} FCFA
+        </p>
+        <p class="mt-1 text-sm text-blue-100">Commandes terminées</p>
+    </x-filament::section> 
 
-        <x-filament::section>
-            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">À traiter</p>
-            <p class="mt-2 text-3xl font-semibold text-gray-950 dark:text-white">
-                {{ number_format($ordersToProcess, 0, ',', ' ') }}
-            </p>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">En attente ou en préparation</p>
-        </x-filament::section>
+    <x-filament::section class="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700">
+        <p class="text-sm font-medium text-blue-100">À traiter</p>
+        <p class="mt-2 text-3xl font-semibold text-white">
+            {{ number_format($ordersToProcess, 0, ',', ' ') }}
+        </p>
+        <p class="mt-1 text-sm text-blue-100">En attente ou en préparation</p>
+    </x-filament::section>
 
-        <x-filament::section>
-            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Articles publiés</p>
-            <p class="mt-2 text-3xl font-semibold text-gray-950 dark:text-white">
-                {{ number_format($publishedArticles, 0, ',', ' ') }}
-            </p>
-        </x-filament::section>
-    </div>
+    <x-filament::section class="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700">
+        <p class="text-sm font-medium text-blue-100">Articles publiés</p>
+        <p class="mt-2 text-3xl font-semibold text-white">
+            {{ number_format($publishedArticles, 0, ',', ' ') }}
+        </p>
+    </x-filament::section>
+</div>
 
     <x-filament::section heading="Commandes récentes" description="Les six dernières commandes enregistrées.">
         <div class="flex flex-col gap-4">

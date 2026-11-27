@@ -4,7 +4,9 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasAvatar;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,10 +15,14 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'email', 'password', 'birth_date', 'neighborhood', 'phone_number', 'photo'])]
+#[Fillable(['name', 'email', 'password', 'birth_date', 'neighborhood', 'phone_number', 'photo', 'role'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements HasAvatar
+class User extends Authenticatable implements FilamentUser, HasAvatar
 {
+    public const ROLE_ADMIN = 'admin';
+
+    public const ROLE_SUPERVISOR = 'superviseur';
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -41,9 +47,19 @@ class User extends Authenticatable implements HasAvatar
         return $this->photo ? Storage::disk('public')->url($this->photo) : null;
     }
 
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_SUPERVISOR], true);
+    }
+
     public function getAvatarUrl(): ?string
     {
         return $this->photo ? Storage::url($this->photo) : null;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
     }
 
     public function withdrawals(): HasMany

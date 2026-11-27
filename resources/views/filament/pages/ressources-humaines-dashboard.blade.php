@@ -1,3 +1,4 @@
+<!--La page d'accueil du dashbord de l'administrateur des ressources humaines -->
 <x-filament-panels::page>
     <x-filament::section>
         <p class="text-sm text-gray-600 dark:text-gray-400">
@@ -6,27 +7,27 @@
     </x-filament::section>
 
     <div class="grid gap-4 md:grid-cols-3">
-        <x-filament::section>
-            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Comptes utilisateurs</p>
-            <p class="mt-2 text-3xl font-semibold text-gray-950 dark:text-white">
+        <x-filament::section class="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700">
+            <p class="text-sm font-medium text-blue-100">Comptes utilisateurs</p>
+            <p class="mt-2 text-3xl font-semibold text-white">
                 {{ number_format($accountCount, 0, ',', ' ') }}
             </p>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Comptes présents dans l’administration</p>
-        </x-filament::section>
+            <p class="mt-1 text-sm text-blue-100">Comptes présents dans l’administration</p>
+        </x-filament::section> 
 
-        <x-filament::section>
-            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Nouveaux comptes ce mois-ci</p>
-            <p class="mt-2 text-3xl font-semibold text-gray-950 dark:text-white">
+        <x-filament::section class="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700">
+            <p class="text-sm font-medium text-blue-100">Nouveaux comptes ce mois-ci</p>
+            <p class="mt-2 text-3xl font-semibold text-white">
                 {{ number_format($accountsCreatedThisMonth, 0, ',', ' ') }}
             </p>
         </x-filament::section>
 
-        <x-filament::section>
-            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Téléphones renseignés</p>
-            <p class="mt-2 text-3xl font-semibold text-gray-950 dark:text-white">
+        <x-filament::section class="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700">
+            <p class="text-sm font-medium text-blue-100">Téléphones renseignés</p>
+            <p class="mt-2 text-3xl font-semibold text-white">
                 {{ number_format($accountsWithPhone, 0, ',', ' ') }}
             </p>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Coordonnées disponibles sur les comptes</p>
+            <p class="mt-1 text-sm text-blue-100">Coordonnées disponibles sur les comptes</p>
         </x-filament::section>
     </div>
 
