@@ -4,11 +4,11 @@
 @source '../../../../resources/views/filament/**/*';
 
 .fi-sidebar {
-    background-color: #1b1f29;
+    background-color: var(--dashboard-sidebar-background, #1b1f29);
 }
 
 .fi-sidebar .fi-sidebar-header {
-    background-color: #151922;
+    background-color: color-mix(in srgb, var(--dashboard-sidebar-background, #1b1f29) 86%, black);
     border-bottom: 1px solid rgb(255 255 255 / 8%);
 }
 
@@ -27,8 +27,8 @@
 }
 
 .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    background-color: rgb(37 99 235 / 22%);
-    box-shadow: inset 3px 0 0 #f97316;
+    background-color: color-mix(in srgb, var(--dashboard-sidebar-accent, #f97316) 20%, transparent);
+    box-shadow: inset 3px 0 0 var(--dashboard-sidebar-accent, #f97316);
 }
 
 .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
@@ -48,7 +48,7 @@
 }
 
 .fi-main-ctn {
-    background-color: #f3f5f9;
+    background-color: var(--dashboard-content-background, #f3f5f9);
 }
 
 .dark .fi-main-ctn {
@@ -56,7 +56,7 @@
 }
 
 .fi-topbar {
-    border-bottom: 2px solid rgb(249 115 22 / 75%);
+    border-bottom: 2px solid color-mix(in srgb, var(--dashboard-sidebar-accent, #f97316) 75%, transparent);
 }
 
 .fi-ta-ctn,

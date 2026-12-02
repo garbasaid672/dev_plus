@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Articles;
 
 // Les imports necessaures pour le fonctionnement de la ressources Article
+use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Filament\Resources\Articles\Pages\ManageArticles;
 use App\Models\Article;
+use App\Models\User;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -27,6 +29,10 @@ use Illuminate\Support\Str;
 // Pour la gestion des articles dans l'interface d'administration de Filament, nous definissons la classe ArticleRessource qui etend la classe ressource de filament.
 class ArticleResource extends Resource
 {
+    use UsesDashboardNavigationSettings;
+
+    protected static string $customNavigationKey = 'articles';
+
     protected static ?string $model = Article::class;
 
     protected static ?string $navigationLabel = 'Articles';
@@ -74,6 +80,9 @@ class ArticleResource extends Resource
                     ->label('Contenu')
                     ->required()
                     ->rows(12)
+                    ->disabled(fn (string $operation): bool => $operation === 'edit'
+                        && auth()->user() instanceof User
+                        && auth()->user()->isAssistant())
                     ->columnSpanFull(),
                 Select::make('status')
                     ->label('Statut')
@@ -128,7 +137,16 @@ class ArticleResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()
+                    ->using(function (array $data, Article $record): void {
+                        $user = auth()->user();
+
+                        if ($user instanceof User && $user->isAssistant()) {
+                            unset($data['content']);
+                        }
+
+                        $record->update($data);
+                    }),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

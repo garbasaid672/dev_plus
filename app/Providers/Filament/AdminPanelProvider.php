@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Parametres;
+use App\Services\DashboardCustomization;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -14,8 +15,10 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -27,34 +30,41 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        $navigationGroups = array_map(
+            fn (string $group): NavigationGroup => NavigationGroup::make(
+                fn (): string => (string) app(DashboardCustomization::class)->groupLabel($group),
+            ),
+            array_values(DashboardCustomization::defaults()['groups']),
+        );
+
         return $panel
             ->default()
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('DEV_PLUS')
-            ->colors([
-                'primary' => Color::Blue,
+            ->brandName(fn (): string => app(DashboardCustomization::class)->all()['brand_name'])
+            ->colors(fn (): array => [
+                'primary' => Color::hex(app(DashboardCustomization::class)->theme()['primary_color']),
                 'gray' => Color::Slate,
                 'warning' => Color::Orange,
             ])
+            ->topNavigation(fn (): bool => app(DashboardCustomization::class)->all()['navigation_position'] === 'top')
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): View => view('filament.partials.dashboard-theme', [
+                    'theme' => app(DashboardCustomization::class)->theme(),
+                ]),
+            )
             ->widgets([
                 AccountWidget::class,
             ])
             ->profile(Parametres::class, isSimple: false)
-            ->navigationGroups([
-                NavigationGroup::make('Tableaux de bord'),
-                NavigationGroup::make('Retraits'),
-                NavigationGroup::make('Ventes'),
-                NavigationGroup::make('Catalogue'),
-                NavigationGroup::make('Communication'),
-                NavigationGroup::make('Gestion'),
-            ])
+            ->navigationGroups($navigationGroups)
             ->navigationItems([
-                NavigationItem::make('Paramètres')
-                    ->group('Gestion')
+                NavigationItem::make(fn (): string => app(DashboardCustomization::class)->menu('profile')['label'])
+                    ->group(fn (): string => (string) app(DashboardCustomization::class)->groupLabel('Gestion'))
                     ->icon(Heroicon::OutlinedCog6Tooth)
-                    ->sort(2)
+                    ->sort(fn (): int => app(DashboardCustomization::class)->menu('profile')['sort'])
                     ->url(fn (): ?string => filament()->getCurrentPanel()->getProfileUrl())
                     ->isActiveWhen(fn (): bool => request()->routeIs(
                         filament()->getCurrentPanel()->generateRouteName('auth.profile'),

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\WithdrawalService;
@@ -20,6 +21,9 @@ use Filament\Tables\Table;
 class Portefeuille extends Page implements HasTable
 {
     use InteractsWithTable;
+    use UsesDashboardNavigationSettings;
+
+    protected static string $customNavigationKey = 'wallet';
 
     public static function canAccess(): bool
     {

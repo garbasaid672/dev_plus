@@ -21,6 +21,8 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 {
     public const ROLE_ADMIN = 'admin';
 
+    public const ROLE_ASSISTANT = 'assistant';
+
     public const ROLE_SUPERVISOR = 'superviseur';
 
     /** @use HasFactory<UserFactory> */
@@ -49,7 +51,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_SUPERVISOR], true);
+        return $this->isAdmin() || $this->isAssistant();
     }
 
     public function getAvatarUrl(): ?string
@@ -60,6 +62,11 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isAssistant(): bool
+    {
+        return in_array($this->role, [self::ROLE_ASSISTANT, self::ROLE_SUPERVISOR], true);
     }
 
     public function withdrawals(): HasMany

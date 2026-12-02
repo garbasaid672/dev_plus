@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Categories;
 
+use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Filament\Resources\Categories\Pages\ManageCategories;
 use App\Models\Category;
 use BackedEnum;
@@ -23,6 +24,10 @@ use Filament\Tables\Table;
 
 class CategoryResource extends Resource
 {
+    use UsesDashboardNavigationSettings;
+
+    protected static string $customNavigationKey = 'categories';
+
     protected static ?string $model = Category::class;
 
     protected static ?string $navigationLabel = 'Catégories';

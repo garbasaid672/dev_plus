@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Withdrawals;
 
+use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Filament\Resources\Withdrawals\Pages\ManageWithdrawals;
 use App\Models\Withdrawal;
 use BackedEnum;
@@ -22,6 +23,10 @@ use Filament\Tables\Table;
 
 class WithdrawalResource extends Resource
 {
+    use UsesDashboardNavigationSettings;
+
+    protected static string $customNavigationKey = 'withdrawals';
+
     protected static ?string $model = Withdrawal::class;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Retraits';

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Messages;
 
+use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Filament\Resources\Messages\Pages\ManageMessages;
 use App\Models\Message;
 use App\Services\GeminiReplyException;
@@ -24,6 +25,10 @@ use Illuminate\Support\Facades\Log;
 
 class MessageResource extends Resource
 {
+    use UsesDashboardNavigationSettings;
+
+    protected static string $customNavigationKey = 'messages';
+
     protected static ?string $model = Message::class;
 
     protected static ?string $navigationLabel = 'Messages';

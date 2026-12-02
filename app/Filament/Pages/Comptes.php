@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Models\User; // Importation du modele pour la gestion des comptes users
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -18,6 +19,9 @@ use Filament\Tables\Table;
 class Comptes extends Page implements HasTable
 {
     use InteractsWithTable;
+    use UsesDashboardNavigationSettings;
+
+    protected static string $customNavigationKey = 'accounts';
 
     protected static ?string $navigationLabel = 'Comptes';
 
@@ -33,8 +37,7 @@ class Comptes extends Page implements HasTable
     {
         $user = auth()->user();
 
-        return $user instanceof User
-            && in_array($user->role, [User::ROLE_ADMIN, User::ROLE_SUPERVISOR], true);
+        return $user instanceof User && ($user->isAdmin() || $user->isAssistant());
     }
 
     public function table(Table $table): Table
@@ -64,7 +67,7 @@ class Comptes extends Page implements HasTable
                     ->label('Rôle')
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         User::ROLE_ADMIN => 'Administrateur',
-                        User::ROLE_SUPERVISOR => 'Superviseur',
+                        User::ROLE_ASSISTANT, User::ROLE_SUPERVISOR => 'Assistant',
                         default => $state,
                     })
                     ->badge(),
@@ -117,11 +120,12 @@ class Comptes extends Page implements HasTable
                 ->maxLength(255),
             Select::make('role')
                 ->label('Rôle')
-                ->options([
+                ->options(fn (string $operation): array => [
                     User::ROLE_ADMIN => 'Administrateur',
-                    User::ROLE_SUPERVISOR => 'Superviseur',
+                    User::ROLE_ASSISTANT => 'Assistant',
+                    ...($operation === 'edit' ? [User::ROLE_SUPERVISOR => 'Assistant (ancien rôle)'] : []),
                 ])
-                ->default(User::ROLE_SUPERVISOR)
+                ->default(User::ROLE_ASSISTANT)
                 ->required(),
         ];
     }
