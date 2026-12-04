@@ -2,13 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\ProcessWhatsAppMessageJob;
 use App\Models\Message;
-use App\Services\GeminiReplyException;
-use App\Services\GeminiReplyService;
-use App\Services\WhatsAppCloudApiException;
-use App\Services\WhatsAppCloudApiService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class WhatsAppWebhookController extends Controller
@@ -41,8 +37,6 @@ class WhatsAppWebhookController extends Controller
 
     public function receive(
         Request $request,
-        GeminiReplyService $replyService,
-        WhatsAppCloudApiService $whatsApp,
     ): Response {
         $appSecret = config('services.whatsapp.app_secret');
 
@@ -114,18 +108,7 @@ class WhatsAppWebhookController extends Controller
                         continue;
                     }
 
-                    try {
-                        $this->processIncomingMessage($incomingMessage, $value, $replyService, $whatsApp);
-                    } catch (GeminiReplyException|WhatsAppCloudApiException $exception) {
-                        Log::error('WhatsApp webhook message processing failed.', [
-                            'whatsapp_message_id' => data_get($incomingMessage, 'id'),
-                            'exception' => $exception,
-                        ]);
-
-                        return response()->json([
-                            'message' => 'WhatsApp message could not be processed.',
-                        ], 500);
-                    }
+                    $this->processIncomingMessage($incomingMessage, $value);
                 }
             }
         }
@@ -140,8 +123,6 @@ class WhatsAppWebhookController extends Controller
     private function processIncomingMessage(
         array $incomingMessage,
         array $value,
-        GeminiReplyService $replyService,
-        WhatsAppCloudApiService $whatsApp,
     ): void {
         $messageId = data_get($incomingMessage, 'id');
         $senderPhone = data_get($incomingMessage, 'from');
@@ -190,17 +171,7 @@ class WhatsAppWebhookController extends Controller
             return;
         }
 
-        if ($message->status !== Message::STATUS_REPLIED) {
-            $message = $replyService->reply($message);
-        }
-
-        if (! is_string($message->reply) || trim($message->reply) === '') {
-            throw new WhatsAppCloudApiException('No generated reply is available to send.');
-        }
-
-        $whatsApp->sendText($senderPhone, $message->reply);
-
-        $message->forceFill(['whatsapp_sent_at' => now()])->save();
+        ProcessWhatsAppMessageJob::dispatch($message->getKey());
     }
 
     /**

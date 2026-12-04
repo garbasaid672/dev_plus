@@ -31,8 +31,8 @@ class WhatsAppCloudApiService
         try {
             $response = Http::acceptJson()
                 ->withToken($accessToken)
-                ->connectTimeout(3)
-                ->timeout(15)
+                ->connectTimeout((int) config('services.whatsapp.connect_timeout', 3))
+                ->timeout((int) config('services.whatsapp.timeout', 15))
                 ->post("https://graph.facebook.com/{$apiVersion}/{$phoneNumberId}/messages", [
                     'messaging_product' => 'whatsapp',
                     'recipient_type' => 'individual',

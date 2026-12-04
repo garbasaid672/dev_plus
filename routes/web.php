@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\PublicHomeController;
 use App\Http\Controllers\WithdrawalController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', PublicHomeController::class)->name('home');
+Route::get('/accueil/apercu', [PublicHomeController::class, 'preview'])
+    ->middleware('auth')
+    ->name('home.preview');
 
 Route::get('/login', fn () => redirect()->route('filament.admin.auth.login'))->name('login');
 

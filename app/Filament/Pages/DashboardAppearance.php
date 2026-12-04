@@ -15,7 +15,7 @@ class DashboardAppearance extends Page
 
     protected static string $customNavigationKey = 'appearance';
 
-    protected static ?string $title = 'Personnalisation du tableau de bord';
+    protected static ?string $title = 'Personnalisation';
 
     protected static ?string $navigationLabel = 'Personnalisation';
 

@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Withdrawals\Pages;
 
 use App\Filament\Resources\Withdrawals\WithdrawalResource;
-use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 
 class ManageWithdrawals extends ManageRecords
@@ -12,8 +11,6 @@ class ManageWithdrawals extends ManageRecords
 
     protected function getHeaderActions(): array
     {
-        return [
-            CreateAction::make(),
-        ];
+        return [];
     }
 }

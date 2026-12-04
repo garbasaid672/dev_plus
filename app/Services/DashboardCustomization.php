@@ -34,15 +34,15 @@ class DashboardCustomization
                 'shop' => ['label' => 'Tableau de bord boutique', 'visible' => true, 'sort' => 2],
                 'hr' => ['label' => 'Tableau de bord RH', 'visible' => true, 'sort' => 3],
                 'wallet' => ['label' => 'Wallet', 'visible' => true, 'sort' => 1],
-                'accounts' => ['label' => 'Comptes', 'visible' => true, 'sort' => 1],
+                'accounts' => ['label' => 'Comptes', 'visible' => false, 'sort' => 1],
                 'orders' => ['label' => 'Commandes', 'visible' => true, 'sort' => 1],
                 'articles' => ['label' => 'Articles', 'visible' => true, 'sort' => 1],
                 'categories' => ['label' => 'Catégories', 'visible' => true, 'sort' => 2],
                 'messages' => ['label' => 'Messages', 'visible' => true, 'sort' => 1],
                 'ai_rules' => ['label' => 'Réponses IA', 'visible' => true, 'sort' => 2],
                 'withdrawals' => ['label' => 'Retraits', 'visible' => true, 'sort' => 1],
-                'profile' => ['label' => 'Mon profil', 'visible' => true, 'sort' => 2],
                 'appearance' => ['label' => 'Personnalisation', 'visible' => true, 'sort' => 3],
+                'public_home' => ['label' => 'Page d’accueil', 'visible' => true, 'sort' => 4],
             ],
             'dashboards' => [
                 'home' => [
@@ -176,6 +176,7 @@ class DashboardCustomization
                 ? (DashboardSetting::query()->find(1)?->settings ?? [])
                 : [];
             $this->settings = self::mergeKnownSettings(self::defaults(), $storedSettings);
+            $this->settings['menus']['accounts']['visible'] = false;
         }
 
         return $this->settings;
@@ -204,7 +205,11 @@ class DashboardCustomization
 
     public function menuIsVisible(string $key): bool
     {
-        return in_array($key, ['profile', 'appearance'], true)
+        if ($key === 'accounts') {
+            return false;
+        }
+
+        return in_array($key, ['appearance', 'public_home'], true)
             || (bool) ($this->menu($key)['visible'] ?? true);
     }
 
@@ -237,6 +242,7 @@ class DashboardCustomization
         }
 
         $this->settings = self::mergeKnownSettings(self::defaults(), $settings);
+        $this->settings['menus']['accounts']['visible'] = false;
 
         DashboardSetting::query()->updateOrCreate(
             ['id' => 1],

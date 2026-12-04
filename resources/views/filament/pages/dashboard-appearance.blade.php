@@ -3,6 +3,8 @@
         <x-filament::section
             heading="Identité et apparence"
             description="Ces réglages s’appliquent à l’ensemble de l’administration."
+            collapsible
+            collapsed
         >
             <div class="grid gap-5 md:grid-cols-2">
                 <label class="flex flex-col gap-2">
@@ -54,6 +56,8 @@
         <x-filament::section
             heading="Menus de navigation"
             description="Renommez les liens, modifiez leur ordre ou masquez ceux qui ne sont pas utiles. Masquer un lien ne modifie pas les autorisations d’accès."
+            collapsible
+            collapsed
         >
             <div class="flex flex-col gap-4">
                 @foreach ($data['menus'] as $menuKey => $menu)
@@ -72,11 +76,11 @@
                             <input
                                 type="checkbox"
                                 wire:model="data.menus.{{ $menuKey }}.visible"
-                                @disabled(in_array($menuKey, ['profile', 'appearance'], true))
+                                @disabled(in_array($menuKey, ['accounts', 'appearance'], true))
                                 class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
                             >
                             <span class="text-sm text-gray-700 dark:text-gray-300">
-                                {{ in_array($menuKey, ['profile', 'appearance'], true) ? 'Toujours visible' : 'Afficher' }}
+                                {{ $menuKey === 'accounts' ? 'Toujours masqué' : ($menuKey === 'appearance' ? 'Toujours visible' : 'Afficher') }}
                             </span>
                         </label>
 
@@ -93,7 +97,14 @@
                     </div>
                 @endforeach
             </div>
+        </x-filament::section>
 
+        <x-filament::section
+            heading="Groupes de navigation"
+            description="Renommez les catégories qui organisent les liens de l’administration."
+            collapsible
+            collapsed
+        >
             @php
                 $groupLabels = [
                     'dashboards' => 'Tableaux de bord',
@@ -105,7 +116,7 @@
                 ];
             @endphp
 
-            <div class="mt-6 flex flex-col gap-4">
+            <div class="flex flex-col gap-4">
                 <h3 class="font-medium text-gray-950 dark:text-white">Noms des groupes</h3>
                 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     @foreach ($data['groups'] as $groupKey => $groupLabel)
@@ -126,6 +137,8 @@
         <x-filament::section
             heading="Contenu et emplacement des blocs"
             description="Pour chaque tableau de bord, vous pouvez masquer un bloc, changer son texte et régler son ordre d’affichage."
+            collapsible
+            collapsed
         >
             @php
                 $dashboardLabels = [

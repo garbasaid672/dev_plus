@@ -3,7 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
-use App\Filament\Pages\Parametres;
+use App\Models\User;
 use App\Services\DashboardCustomization;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -16,7 +16,6 @@ use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -55,19 +54,22 @@ class AdminPanelProvider extends PanelProvider
                     'theme' => app(DashboardCustomization::class)->theme(),
                 ]),
             )
-            ->widgets([
-                AccountWidget::class,
-            ])
-            ->profile(Parametres::class, isSimple: false)
+            ->renderHook(
+                PanelsRenderHook::TOPBAR_END,
+                fn (): View => view('filament.partials.logout-button'),
+            )
+            ->profile(null)
+            ->userMenu(false)
             ->navigationGroups($navigationGroups)
             ->navigationItems([
-                NavigationItem::make(fn (): string => app(DashboardCustomization::class)->menu('profile')['label'])
+                NavigationItem::make(fn (): string => app(DashboardCustomization::class)->menu('appearance')['label'])
                     ->group(fn (): string => (string) app(DashboardCustomization::class)->groupLabel('Gestion'))
-                    ->icon(Heroicon::OutlinedCog6Tooth)
-                    ->sort(fn (): int => app(DashboardCustomization::class)->menu('profile')['sort'])
-                    ->url(fn (): ?string => filament()->getCurrentPanel()->getProfileUrl())
+                    ->icon(Heroicon::OutlinedPaintBrush)
+                    ->sort(fn (): int => app(DashboardCustomization::class)->menu('appearance')['sort'])
+                    ->url(fn (): ?string => null)
+                    ->visible(fn (): bool => auth()->user() instanceof User && auth()->user()->isAssistant())
                     ->isActiveWhen(fn (): bool => request()->routeIs(
-                        filament()->getCurrentPanel()->generateRouteName('auth.profile'),
+                        filament()->getCurrentPanel()->generateRouteName('pages.public-home-page-editor'),
                     )),
             ])
             ->viteTheme('resources/css/filament/admin/theme.css')
@@ -78,7 +80,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                AccountWidget::class,
                 FilamentInfoWidget::class,
             ])
             ->middleware([

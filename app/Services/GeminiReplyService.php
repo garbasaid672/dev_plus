@@ -12,6 +12,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
 class GeminiReplyService
 {
@@ -81,9 +82,24 @@ class GeminiReplyService
         $systemInstruction = implode("\n\n", $systemInstructions);
 
         try {
+            $retryDelays = (array) config('services.gemini.retry_delays_ms', [1000, 3000, 10000]);
+            $retryDelays = array_values(array_filter(
+                $retryDelays,
+                fn (mixed $delay): bool => is_int($delay) && $delay >= 0,
+            ));
+
             $response = Http::acceptJson()
                 ->withHeaders(['x-goog-api-key' => $apiKey])
-                ->timeout(30)
+                ->connectTimeout((int) config('services.gemini.connect_timeout', 3))
+                ->timeout((int) config('services.gemini.timeout', 30))
+                ->retry(
+                    $retryDelays,
+                    0,
+                    fn (Throwable $exception): bool => $exception instanceof ConnectionException
+                        || ($exception instanceof RequestException
+                            && ($exception->response->tooManyRequests()
+                                || $exception->response->serverError())),
+                )
                 ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
                     'systemInstruction' => [
                         'parts' => [
