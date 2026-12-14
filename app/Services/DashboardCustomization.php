@@ -49,7 +49,7 @@ class DashboardCustomization
                     'sections' => [
                         'hero' => [
                             'label' => 'Bandeau d’accueil',
-                            'title' => 'Bonjour, {nom}',
+                            'title' => 'Bonjour, Admin',
                             'description' => 'Voici les priorités et les indicateurs de votre activité.',
                             'visible' => true,
                             'sort' => 10,
@@ -102,7 +102,7 @@ class DashboardCustomization
                     'sections' => [
                         'hero' => [
                             'label' => 'Bandeau boutique',
-                            'title' => 'Bonjour, {nom}',
+                            'title' => 'Bonjour, Admin',
                             'description' => 'Votre activité et les éléments à traiter, en un coup d’œil.',
                             'visible' => true,
                             'sort' => 10,

@@ -17,6 +17,7 @@ use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\Auth;
 
 class Dashboard extends BaseDashboard
 {
@@ -61,7 +62,7 @@ class Dashboard extends BaseDashboard
     protected function getViewData(): array
     {
         $monthStart = now()->startOfMonth();
-        $user = auth()->user();
+        $user = Auth::user();
         $customization = app(DashboardCustomization::class);
         $isAdmin = $user instanceof User && $user->isAdmin();
         $ordersByStatus = Order::query()

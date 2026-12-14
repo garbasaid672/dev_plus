@@ -1,11 +1,24 @@
 <x-filament-panels::page>
-    @php $sections = $dashboardAppearance; @endphp
+    @php
+        $sections = $dashboardAppearance;
+        $sectionDelays = collect($sections)
+            ->filter(fn (array $section, string $key): bool => (bool) $section['visible']
+                && ($key !== 'sales_chart' || $isAdmin))
+            ->sortBy('sort')
+            ->keys()
+            ->values()
+            ->mapWithKeys(fn (string $key, int $index): array => [$key => $index * 90])
+            ->all();
+    @endphp
 
     <div class="grid auto-rows-min grid-cols-1 gap-6 lg:grid-cols-2">
         @if ($sections['hero']['visible'])
             <section
-                class="relative isolate flex flex-col gap-6 overflow-hidden rounded-2xl bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 px-6 py-8 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-10 lg:col-span-2"
-                style="order: {{ $sections['hero']['sort'] }}"
+                class="relative isolate flex flex-col gap-6 overflow-hidden rounded-2xl bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 px-6 py-8 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-10 lg:col-span-2 animate-slide"
+                @style([
+                    'order' => $sections['hero']['sort'],
+                    '--delay' => ($sectionDelays['hero'] ?? 0) . 'ms',
+                ])
             >
                 <div class="absolute -right-12 -top-16 size-56 rounded-full bg-white/10 blur-3xl"></div>
                 <div class="absolute -bottom-24 right-1/4 size-48 rounded-full bg-white/10 blur-3xl"></div>
@@ -16,7 +29,7 @@
                     </span>
                     <div class="flex flex-col gap-2">
                         <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">
-                            {{ str_replace('{nom}', $userName, $sections['hero']['title']) }}
+                            {{ str_replace('{nom}', auth()->user()?->nom ?? auth()->user()?->name ?? 'administrateur', $sections['hero']['title']) }}
                         </h2>
                         <p class="text-sm text-primary-100 sm:text-base">
                             {{ $sections['hero']['description'] }}
@@ -56,7 +69,7 @@
         @endif
 
         @if ($sections['metrics']['visible'])
-            <div class="lg:col-span-2" style="order: {{ $sections['metrics']['sort'] }}">
+            <div class="lg:col-span-2 animate-slide" style="order: {{ $sections['metrics']['sort'] }}; --delay: {{ $sectionDelays['metrics'] ?? 0 }}ms">
                 <x-filament::section
                     :heading="$sections['metrics']['title']"
                     :description="$sections['metrics']['description']"
@@ -91,7 +104,7 @@
         @endif
 
         @if ($isAdmin && $sections['sales_chart']['visible'])
-            <div class="lg:col-span-2" style="order: {{ $sections['sales_chart']['sort'] }}">
+            <div class="lg:col-span-2 animate-slide" style="order: {{ $sections['sales_chart']['sort'] }}; --delay: {{ $sectionDelays['sales_chart'] ?? 0 }}ms">
                 <x-filament::section
                     :heading="$sections['sales_chart']['title']"
                     :description="$sections['sales_chart']['description']"
@@ -144,7 +157,7 @@
         @endif
 
         @if ($sections['recent_orders']['visible'])
-            <div class="lg:col-span-2" style="order: {{ $sections['recent_orders']['sort'] }}">
+            <div class="lg:col-span-2 animate-slide" style="order: {{ $sections['recent_orders']['sort'] }}; --delay: {{ $sectionDelays['recent_orders'] ?? 0 }}ms">
                 <x-filament::section
                     :heading="$sections['recent_orders']['title']"
                     :description="$sections['recent_orders']['description']"
@@ -201,7 +214,7 @@
         @endif
 
         @if ($sections['catalog']['visible'])
-            <div style="order: {{ $sections['catalog']['sort'] }}">
+            <div class="animate-slide" style="order: {{ $sections['catalog']['sort'] }}; --delay: {{ $sectionDelays['catalog'] ?? 0 }}ms">
                 <x-filament::section
                     :heading="$sections['catalog']['title']"
                     :description="$sections['catalog']['description']"

@@ -37,7 +37,8 @@ class Comptes extends Page implements HasTable
     {
         $user = auth()->user();
 
-        return $user instanceof User && ($user->isAdmin() || $user->isAssistant());
+        return $user instanceof User
+            && ($user->isAdmin() || ($user->isAssistant() && static::canAssistantAccessMenu()));
     }
 
     public function table(Table $table): Table

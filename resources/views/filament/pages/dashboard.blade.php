@@ -12,7 +12,7 @@
 
                 <div class="relative flex flex-col gap-2">
                     <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">
-                        {{ str_replace('{nom}', $userName, $sections['hero']['title']) }}
+                        {{ str_replace('{nom}', auth()->user()?->nom ?? auth()->user()?->name ?? 'administrateur', $sections['hero']['title']) }}
                     </h2>
                     <p class="max-w-2xl text-sm text-primary-100 sm:text-base">{{ $sections['hero']['description'] }}</p>
                 </div>
@@ -40,51 +40,52 @@
                     :description="$sections['metrics']['description']"
                 >
                     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                        <a href="{{ $ordersUrl }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900">
+                        @php($i = 0)
+                        <a href="{{ $ordersUrl }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900 animate-slide" style="--delay: {{ $i++ * 100 }}ms">
                             <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Commandes enregistrées</span>
                             <span class="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">{{ number_format($orderCount, 0, ',', ' ') }}</span>
                         </a>
 
-                        <a href="{{ \App\Filament\Resources\Articles\ArticleResource::getUrl() }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900">
+                        <a href="{{ \App\Filament\Resources\Articles\ArticleResource::getUrl() }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900 animate-slide" style="--delay: {{ $i++ * 100 }}ms">
                             <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Articles publiés</span>
                             <span class="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">{{ number_format($publishedArticleCount, 0, ',', ' ') }}</span>
                         </a>
 
-                        <a href="{{ \App\Filament\Resources\Articles\ArticleResource::getUrl() }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900">
+                        <a href="{{ \App\Filament\Resources\Articles\ArticleResource::getUrl() }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900 animate-slide" style="--delay: {{ $i++ * 100 }}ms">
                             <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Brouillons à vérifier</span>
                             <span class="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">{{ number_format($draftArticleCount, 0, ',', ' ') }}</span>
                         </a>
 
-                        <a href="{{ $ordersUrl }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900">
+                        <a href="{{ $ordersUrl }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900 animate-slide" style="--delay: {{ $i++ * 100 }}ms">
                             <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Commandes à traiter</span>
                             <span class="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">{{ number_format($ordersToProcess, 0, ',', ' ') }}</span>
                             <span class="text-xs text-gray-500 dark:text-gray-400">En attente ou en préparation</span>
                         </a>
 
-                        <a href="{{ $messagesUrl }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900">
+                        <a href="{{ $messagesUrl }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900 animate-slide" style="--delay: {{ $i++ * 100 }}ms">
                             <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Messages à traiter</span>
                             <span class="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">{{ number_format($messagesToHandle, 0, ',', ' ') }}</span>
                             <span class="text-xs text-gray-500 dark:text-gray-400">{{ number_format($failedMessages, 0, ',', ' ') }} réponse(s) en échec</span>
                         </a>
 
                         @if ($isAdmin)
-                            <a href="{{ $ordersUrl }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900">
+                            <a href="{{ $ordersUrl }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900 animate-slide" style="--delay: {{ $i++ * 100 }}ms">
                                 <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Commandes terminées créées ce mois-ci</span>
                                 <span class="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">{{ number_format($revenueThisMonth, 0, ',', ' ') }} FCFA</span>
                             </a>
 
-                            <a href="{{ \App\Filament\Pages\Comptes::getUrl() }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900">
+                            <a href="{{ \App\Filament\Pages\Comptes::getUrl() }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900 animate-slide" style="--delay: {{ $i++ * 100 }}ms">
                                 <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Comptes utilisateurs</span>
                                 <span class="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">{{ number_format($accountCount, 0, ',', ' ') }}</span>
                             </a>
 
-                            <a href="{{ $aiResponseRulesUrl }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900">
+                            <a href="{{ $aiResponseRulesUrl }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900 animate-slide" style="--delay: {{ $i++ * 100 }}ms">
                                 <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Règles de réponse IA actives</span>
                                 <span class="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">{{ number_format($activeAiResponseRuleCount, 0, ',', ' ') }}</span>
                                 <span class="text-xs text-gray-500 dark:text-gray-400">Configurer les types de questions et les consignes</span>
                             </a>
 
-                            <a href="{{ \App\Filament\Resources\Withdrawals\WithdrawalResource::getUrl() }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900">
+                            <a href="{{ \App\Filament\Resources\Withdrawals\WithdrawalResource::getUrl() }}" class="flex flex-col gap-2 rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-gray-900 animate-slide" style="--delay: {{ $i++ * 100 }}ms">
                                 <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Retraits en attente</span>
                                 <span class="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">{{ number_format($pendingWithdrawals, 0, ',', ' ') }}</span>
                             </a>
@@ -102,7 +103,7 @@
                 >
                     <div class="grid grid-cols-2 items-end gap-4 sm:grid-cols-3 lg:grid-cols-6">
                         @foreach ($revenueTrend as $month)
-                            <div class="flex flex-col items-center gap-2">
+                            <div class="flex flex-col items-center gap-2 animate-slide" style="--delay: {{ $loop->index * 100 }}ms">
                                 <span class="text-center text-xs text-gray-500 dark:text-gray-400">{{ number_format($month['total'], 0, ',', ' ') }} FCFA</span>
                                 <div class="flex h-36 w-full items-end rounded-lg bg-gray-100 p-1 dark:bg-gray-800">
                                     <div
@@ -128,7 +129,7 @@
                 >
                     <div class="flex flex-col gap-3">
                         @foreach (['pending' => 'En attente', 'processing' => 'En préparation', 'shipped' => 'Expédiées', 'completed' => 'Terminées', 'cancelled' => 'Annulées'] as $status => $label)
-                            <div class="flex items-center justify-between border-b border-gray-100 pb-3 last:border-b-0 last:pb-0 dark:border-gray-800">
+                            <div class="flex items-center justify-between border-b border-gray-100 pb-3 last:border-b-0 last:pb-0 dark:border-gray-800 animate-slide" style="--delay: {{ $loop->index * 100 }}ms">
                                 <span class="text-sm text-gray-700 dark:text-gray-300">{{ $label }}</span>
                                 <span class="rounded-full bg-primary-50 px-3 py-1 text-sm font-semibold text-primary-800 dark:bg-primary-950 dark:text-primary-200">
                                     {{ number_format($ordersByStatus->get($status, 0), 0, ',', ' ') }}
@@ -148,7 +149,7 @@
                 >
                     <div class="flex flex-col gap-4">
                         @forelse ($recentMessages as $message)
-                            <a href="{{ $messagesUrl }}" class="flex flex-col gap-1 border-b border-gray-100 pb-4 last:border-b-0 last:pb-0 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+                            <a href="{{ $messagesUrl }}" class="flex flex-col gap-1 border-b border-gray-100 pb-4 last:border-b-0 last:pb-0 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between animate-slide" style="--delay: {{ $loop->index * 100 }}ms">
                                 <div class="min-w-0">
                                     <p class="truncate font-medium text-gray-950 dark:text-white">
                                         {{ $message->sender_name ?: 'Client' }}
@@ -188,7 +189,7 @@
                 >
                     <div class="flex flex-col gap-4">
                         @forelse ($recentOrders as $order)
-                            <a href="{{ $ordersUrl }}" class="flex flex-col gap-1 border-b border-gray-100 pb-4 last:border-b-0 last:pb-0 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+                            <a href="{{ $ordersUrl }}" class="flex flex-col gap-1 border-b border-gray-100 pb-4 last:border-b-0 last:pb-0 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between animate-slide" style="--delay: {{ $loop->index * 100 }}ms">
                                 <div>
                                     <p class="font-medium text-gray-950 dark:text-white">{{ $order->order_number }} · {{ $order->customer_name }}</p>
                                     <p class="text-sm text-gray-500 dark:text-gray-400">{{ $order->created_at?->format('d/m/Y H:i') }}</p>
@@ -218,7 +219,7 @@
                 >
                     <div class="flex flex-col gap-4">
                         @forelse ($recentDraftArticles as $article)
-                            <a href="{{ \App\Filament\Resources\Articles\ArticleResource::getUrl() }}" class="flex flex-col gap-1 border-b border-gray-100 pb-4 last:border-b-0 last:pb-0 dark:border-gray-800">
+                            <a href="{{ \App\Filament\Resources\Articles\ArticleResource::getUrl() }}" class="flex flex-col gap-1 border-b border-gray-100 pb-4 last:border-b-0 last:pb-0 dark:border-gray-800 animate-slide" style="--delay: {{ $loop->index * 100 }}ms">
                                 <p class="font-medium text-gray-950 dark:text-white">{{ $article->title }}</p>
                                 <p class="text-sm text-gray-500 dark:text-gray-400">{{ $article->created_at?->format('d/m/Y H:i') }}</p>
                             </a>

@@ -1,11 +1,20 @@
 <x-filament-panels::page>
-    @php $sections = $dashboardAppearance; @endphp
+    @php
+        $sections = $dashboardAppearance;
+        $sectionDelays = collect($sections)
+            ->filter(fn (array $section): bool => (bool) $section['visible'])
+            ->sortBy('sort')
+            ->keys()
+            ->values()
+            ->mapWithKeys(fn (string $key, int $index): array => [$key => $index * 90])
+            ->all();
+    @endphp
 
     <div class="grid auto-rows-min grid-cols-1 gap-6 lg:grid-cols-2">
         @if ($sections['notice']['visible'])
             <section
-                class="flex flex-col gap-2 rounded-2xl border border-primary-200 bg-primary-50 p-5 dark:border-primary-900 dark:bg-primary-950 lg:col-span-2"
-                style="order: {{ $sections['notice']['sort'] }}"
+                class="flex flex-col gap-2 rounded-2xl border border-primary-200 bg-primary-50 p-5 dark:border-primary-900 dark:bg-primary-950 lg:col-span-2 animate-slide"
+                style="order: {{ $sections['notice']['sort'] }}; --delay: {{ $sectionDelays['notice'] ?? 0 }}ms"
             >
                 <h2 class="font-semibold text-primary-950 dark:text-primary-100">{{ $sections['notice']['title'] }}</h2>
                 <p class="text-sm leading-6 text-primary-900 dark:text-primary-200">{{ $sections['notice']['description'] }}</p>
@@ -13,7 +22,7 @@
         @endif
 
         @if ($sections['metrics']['visible'])
-            <div class="lg:col-span-2" style="order: {{ $sections['metrics']['sort'] }}">
+            <div class="lg:col-span-2 animate-slide" style="order: {{ $sections['metrics']['sort'] }}; --delay: {{ $sectionDelays['metrics'] ?? 0 }}ms">
                 <x-filament::section
                     :heading="$sections['metrics']['title']"
                     :description="$sections['metrics']['description']"
@@ -54,7 +63,7 @@
         @endif
 
         @if ($sections['recent_accounts']['visible'])
-            <div class="lg:col-span-2" style="order: {{ $sections['recent_accounts']['sort'] }}">
+            <div class="lg:col-span-2 animate-slide" style="order: {{ $sections['recent_accounts']['sort'] }}; --delay: {{ $sectionDelays['recent_accounts'] ?? 0 }}ms">
                 <x-filament::section
                     :heading="$sections['recent_accounts']['title']"
                     :description="$sections['recent_accounts']['description']"
