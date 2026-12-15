@@ -3,6 +3,16 @@
     $secondaryPieces = $featuredPieces->slice(1)->values();
     $abayaHref = $abayaCategory ? route('category.show', $abayaCategory->slug) : route('catalog');
     $parfumHref = $parfumCategory ? route('category.show', $parfumCategory->slug) : route('catalog');
+    $demoImages = [
+        'hero' => '/images/storefront/abaya-hero.webp',
+        'abaya' => '/images/storefront/abaya-editorial.webp',
+        'fabric' => '/images/storefront/abaya-fabric.webp',
+        'perfume' => '/images/storefront/perfume-rocks.webp',
+        'scent' => '/images/storefront/perfume-still-life.webp',
+    ];
+    $heroPhoto = $heroPiece?->coverUrl() ?: $demoImages['hero'];
+    $abayaCategoryPhoto = $abayaCategory?->coverUrl() ?: $demoImages['abaya'];
+    $perfumeCategoryPhoto = $parfumCategory?->coverUrl() ?: $demoImages['perfume'];
 @endphp
 
 <x-storefront.layout :dark-header="true" :categories="$categories">
@@ -50,8 +60,8 @@
                 <div class="relative order-1 lg:order-2 lg:col-span-7 lg:col-start-6 lg:row-start-1">
                     <div data-gsap-hero-media class="relative">
                         <x-storefront.photo-slot
-                            :src="$heroPiece?->coverUrl()"
-                            :alt="$heroPiece?->title ?? 'Campagne Sarahluxury ABAYA — Silhouette en mouvement'"
+                            :src="$heroPhoto"
+                            :alt="$heroPiece?->title ?? 'Silhouette en abaya noire — visuel de présentation'"
                             ratio="aspect-[4/5] lg:aspect-[5/6]"
                             slot-code="PLANCHE 01 · HERO-01"
                             caption="Portrait éditorial en pied — Abaya soie de Médine en mouvement, lumière rasante sur décor minéral."
@@ -73,7 +83,7 @@
             <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
                 <div data-gsap-reveal class="lg:col-span-5">
                     <x-storefront.photo-slot
-                        :src="null"
+                        :src="$demoImages['fabric']"
                         alt="Gros plan sur les broderies et le tombé du tissu"
                         ratio="aspect-[4/5]"
                         slot-code="PLANCHE 02 · CRAFT-01"
@@ -140,7 +150,7 @@
                 <div data-gsap-stagger-item class="lg:col-span-7">
                     <a href="{{ $abayaHref }}" class="group block">
                         <x-storefront.photo-slot
-                            :src="$abayaCategory?->coverUrl()"
+                            :src="$abayaCategoryPhoto"
                             :alt="$abayaCategory?->name ?? 'Abayas Couture'"
                             ratio="aspect-[4/5]"
                             slot-code="PLANCHE 03 · UNIV-ABAYA"
@@ -163,7 +173,7 @@
                 <div data-gsap-stagger-item class="lg:col-span-5 lg:pt-24">
                     <a href="{{ $parfumHref }}" class="group block">
                         <x-storefront.photo-slot
-                            :src="$parfumCategory?->coverUrl()"
+                            :src="$perfumeCategoryPhoto"
                             :alt="$parfumCategory?->name ?? 'Haute Parfumerie'"
                             ratio="aspect-[3/4]"
                             slot-code="PLANCHE 04 · UNIV-PARFUM"
@@ -225,7 +235,7 @@
                 <div data-gsap-stagger-group class="mt-14 grid grid-cols-1 gap-8 md:grid-cols-12">
                     <div data-gsap-stagger-item class="md:col-span-5">
                         <x-storefront.photo-slot
-                            :src="null"
+                            :src="$demoImages['hero']"
                             alt="Abaya Signature — Planche 01"
                             ratio="aspect-[3/4]"
                             slot-code="LOOK 01 · CATALOGUE"
@@ -235,7 +245,7 @@
                     </div>
                     <div data-gsap-stagger-item class="md:col-span-4 md:pt-12">
                         <x-storefront.photo-slot
-                            :src="null"
+                            :src="$demoImages['abaya']"
                             alt="Abaya Kimono ou Cape — Planche 02"
                             ratio="aspect-[3/4]"
                             slot-code="LOOK 02 · CATALOGUE"
@@ -245,7 +255,7 @@
                     </div>
                     <div data-gsap-stagger-item class="md:col-span-3 md:pt-24">
                         <x-storefront.photo-slot
-                            :src="null"
+                            :src="$demoImages['perfume']"
                             alt="Extrait de Parfum — Planche 03"
                             ratio="aspect-[3/4]"
                             slot-code="LOOK 03 · PARFUM"
@@ -264,7 +274,7 @@
             <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
                 <div data-gsap-reveal class="lg:col-span-6">
                     <x-storefront.photo-slot
-                        :src="null"
+                        :src="$demoImages['scent']"
                         alt="Composition olfactive Sarahluxury — Oud, Ambre et Musc"
                         ratio="aspect-[4/5] lg:aspect-[5/6]"
                         slot-code="PLANCHE 05 · SCENT-01"

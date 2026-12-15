@@ -3,6 +3,29 @@
     description="Explorez l'ensemble des abayas couture et créations de haute parfumerie Sarahluxury ABAYA."
     :categories="$categories"
 >
+    @php
+        $demoPieces = [
+            [
+                'image' => '/images/storefront/abaya-hero.webp',
+                'alt' => 'Modèle portant une abaya noire dans un décor neutre',
+                'category' => 'Abayas couture',
+                'title' => 'Silhouette noire',
+            ],
+            [
+                'image' => '/images/storefront/abaya-editorial.webp',
+                'alt' => 'Portrait éditorial en tenue ivoire et foulard assorti',
+                'category' => 'Portrait éditorial',
+                'title' => 'Silhouette ivoire',
+            ],
+            [
+                'image' => '/images/storefront/perfume-rocks.webp',
+                'alt' => 'Flacon ambré présenté sur des pierres naturelles',
+                'category' => 'Haute parfumerie',
+                'title' => 'Sillage ambré',
+            ],
+        ];
+    @endphp
+
     {{-- En-tête éditorial du catalogue --}}
     <section class="border-b border-[#0A0A0A]/10 bg-[#F8F6F1] pt-14 pb-12 sm:pt-20 sm:pb-16">
         <div class="editorial-container">
@@ -112,42 +135,57 @@
                     </div>
                 @endif
             @else
-                <div class="grid grid-cols-1 gap-10 border border-[#0A0A0A]/10 bg-[#ECE7DD]/45 p-8 sm:p-14 lg:grid-cols-12 lg:items-center">
-                    <div class="lg:col-span-7">
-                        <p class="editorial-kicker text-[#6E685F]">Collection en préparation</p>
-                        <h2 class="mt-3 font-serif text-3xl sm:text-4xl text-[#0A0A0A]">
-                            Aucune pièce publiée ne correspond à cette sélection pour le moment.
-                        </h2>
-                        <p class="mt-4 max-w-xl text-sm leading-relaxed text-[#6E685F]">
-                            Dès qu’un article est publié depuis l’administration, il apparaît automatiquement ici avec sa galerie et ses variantes. En attendant, notre conciergerie peut vous présenter les pièces disponibles en atelier.
+                @if ($search === '' && $activeCategory === null)
+                    <div class="mb-10 border-y border-[#0A0A0A]/10 py-6">
+                        <p class="editorial-kicker text-[#B89362]">Visuels de démonstration</p>
+                        <p class="mt-3 max-w-3xl text-sm leading-relaxed text-[#6E685F]">
+                            Ces photos présentent l’univers de la boutique. Elles ne correspondent pas à des articles publiés; vos propres produits apparaîtront ici dès leur publication.
                         </p>
-                        <div class="mt-8 flex flex-wrap gap-6">
-                            @if ($search !== '' || $activeCategory !== null)
+                    </div>
+
+                    <div data-gsap-stagger-group class="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                        @foreach ($demoPieces as $demoPiece)
+                            <article data-gsap-stagger-item class="flex flex-col">
+                                <x-storefront.photo-slot
+                                    :src="$demoPiece['image']"
+                                    :alt="$demoPiece['alt']"
+                                    ratio="aspect-[3/4]"
+                                    :slot-code="$demoPiece['category']"
+                                    :eager="$loop->first"
+                                />
+
+                                <p class="mt-5 editorial-kicker text-[10px] text-[#6E685F]">{{ $demoPiece['category'] }}</p>
+                                <h2 class="mt-2 font-serif text-2xl text-[#0A0A0A]">{{ $demoPiece['title'] }}</h2>
+                                <p class="mt-2 text-xs tracking-wide text-[#6E685F]">Visuel de démonstration</p>
+                            </article>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="grid grid-cols-1 gap-10 border border-[#0A0A0A]/10 bg-[#ECE7DD]/45 p-8 sm:p-14 lg:grid-cols-12 lg:items-center">
+                        <div class="lg:col-span-7">
+                            <p class="editorial-kicker text-[#6E685F]">Collection en préparation</p>
+                            <h2 class="mt-3 font-serif text-3xl sm:text-4xl text-[#0A0A0A]">
+                                Aucune pièce publiée ne correspond à cette sélection pour le moment.
+                            </h2>
+                            <p class="mt-4 max-w-xl text-sm leading-relaxed text-[#6E685F]">
+                                Dès qu’un article est publié depuis l’administration, il apparaît automatiquement ici avec sa galerie et ses variantes. En attendant, notre conciergerie peut vous présenter les pièces disponibles en atelier.
+                            </p>
+                            <div class="mt-8 flex flex-wrap gap-6">
                                 <a href="{{ route('catalog') }}" class="editorial-link text-[#0A0A0A]">
                                     <span>Voir tout le catalogue</span>
                                 </a>
-                            @endif
-                            <a
-                                href="{{ \App\Support\ShopHelper::whatsappUrl('Bonjour Sarahluxury ABAYA, quelles pièces sont actuellement disponibles en atelier ?') }}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="editorial-link text-[#B89362] hover:text-[#0A0A0A]"
-                            >
-                                <span>Demander sur WhatsApp ↗</span>
-                            </a>
+                                <a
+                                    href="{{ \App\Support\ShopHelper::whatsappUrl('Bonjour Sarahluxury ABAYA, quelles pièces sont actuellement disponibles en atelier ?') }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="editorial-link text-[#B89362] hover:text-[#0A0A0A]"
+                                >
+                                    <span>Demander sur WhatsApp ↗</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
-                    <div class="lg:col-span-5">
-                        <x-storefront.photo-slot
-                            :src="null"
-                            alt="Aperçu catalogue Sarahluxury"
-                            ratio="aspect-[4/5]"
-                            slot-code="ARCHIVE · ATELIER"
-                            caption="Visuel de présentation en attente de publication catalogue."
-                            theme="light"
-                        />
-                    </div>
-                </div>
+                @endif
             @endif
         </div>
     </section>
