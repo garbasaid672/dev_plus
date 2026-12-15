@@ -21,6 +21,55 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Démarrer le projet en local
+
+### Prérequis
+
+- PHP 8.3 ou supérieur et Composer
+- Node.js et npm
+- MySQL ou MariaDB
+
+### Installation
+
+Depuis la racine du projet, installez les dépendances PHP et JavaScript :
+
+```powershell
+composer install
+npm install
+```
+
+Créez le fichier `.env` à partir du modèle s'il n'existe pas déjà :
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Si `APP_KEY` est vide dans `.env`, générez la clé de l'application :
+
+```powershell
+php artisan key:generate
+```
+
+Dans `.env`, configurez la connexion MySQL/MariaDB (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` et `DB_PASSWORD`). Démarrez le serveur de base de données et assurez-vous que la base `dev_plus` existe. Appliquez ensuite les migrations :
+
+```powershell
+php artisan migrate
+```
+
+### Lancement
+
+Ouvrez deux terminaux à la racine du projet et laissez les deux processus actifs :
+
+```powershell
+php artisan serve
+```
+
+```powershell
+npm run dev
+```
+
+La boutique est disponible sur [http://127.0.0.1:8000](http://127.0.0.1:8000) et le panneau d'administration sur [http://127.0.0.1:8000/admin](http://127.0.0.1:8000/admin). Le serveur Vite sur le port `5173` sert les ressources de développement; ce n'est pas l'adresse de l'application.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
