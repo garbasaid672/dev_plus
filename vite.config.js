@@ -13,8 +13,14 @@ export default defineConfig({
             ],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
+                bunny('Manrope', {
                     weights: [400, 500, 600],
+                    variable: '--font-sans',
+                }),
+                bunny('Bodoni Moda', {
+                    weights: [400, 500, 600],
+                    styles: ['normal', 'italic'],
+                    variable: '--font-serif',
                 }),
             ],
         }),

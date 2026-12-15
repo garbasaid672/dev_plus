@@ -1,35 +1,27 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
-@import '../../animations.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
 
 .fi-sidebar {
-    background-color: var(--dashboard-sidebar-background, #1b1f29);
+    background-color: #0f172a;
 }
 
 .fi-sidebar .fi-sidebar-header {
-    background-color: color-mix(in srgb, var(--dashboard-sidebar-background, #1b1f29) 86%, black);
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    background-color: #0a1020;
+    box-shadow: none;
 }
 
-.fi-sidebar .fi-sidebar-group-label {
-    color: #a7afbd;
-}
-
+.fi-sidebar .fi-sidebar-group-label,
 .fi-sidebar .fi-sidebar-item-label,
 .fi-sidebar .fi-sidebar-item-btn > .fi-icon {
-    color: #e2e8f0;
+    color: #fff;
 }
 
 .fi-sidebar .fi-sidebar-item-btn:hover,
-.fi-sidebar .fi-sidebar-item-btn:focus-visible {
-    background-color: rgb(255 255 255 / 8%);
-}
-
+.fi-sidebar .fi-sidebar-item-btn:focus-visible,
 .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    background-color: color-mix(in srgb, var(--dashboard-sidebar-accent, #f97316) 20%, transparent);
-    box-shadow: inset 3px 0 0 var(--dashboard-sidebar-accent, #f97316);
+    background-color: rgb(255 255 255 / 16%);
 }
 
 .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
@@ -37,6 +29,7 @@
     color: #fff;
 }
 
+/* Boutons de réduction / ouverture de la sidebar */
 .fi-sidebar .fi-icon-btn,
 .fi-sidebar .fi-sidebar-collapse-btn,
 .fi-sidebar .fi-sidebar-open-collapse-sidebar-btn,
@@ -46,41 +39,4 @@
 
 .fi-sidebar .fi-icon-btn:hover {
     background-color: rgb(255 255 255 / 12%);
-}
-
-.fi-main-ctn {
-    background-color: var(--dashboard-content-background, #f3f5f9);
-}
-
-.dark .fi-main-ctn {
-    background-color: #101319;
-}
-
-.fi-topbar {
-    border-bottom: 2px solid color-mix(in srgb, var(--dashboard-sidebar-accent, #f97316) 75%, transparent);
-}
-
-.fi-ta-ctn,
-.fi-section {
-    border-radius: 1rem;
-}
-
-.fi-ta-ctn {
-    box-shadow: 0 8px 24px rgb(15 23 42 / 6%);
-}
-
-.fi-ta-table > thead > tr {
-    background-color: #eff6ff;
-}
-
-.fi-ta-table > tbody > tr:hover {
-    background-color: #f8fafc;
-}
-
-.dark .fi-ta-table > thead > tr {
-    background-color: #1e293b;
-}
-
-.dark .fi-ta-table > tbody > tr:hover {
-    background-color: rgb(255 255 255 / 4%);
 }

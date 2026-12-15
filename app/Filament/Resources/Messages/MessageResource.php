@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Messages;
 
-use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Filament\Resources\Messages\Pages\ManageMessages;
 use App\Models\Message;
 use App\Services\GeminiReplyException;
@@ -25,10 +24,6 @@ use Illuminate\Support\Facades\Log;
 
 class MessageResource extends Resource
 {
-    use UsesDashboardNavigationSettings;
-
-    protected static string $customNavigationKey = 'messages';
-
     protected static ?string $model = Message::class;
 
     protected static ?string $navigationLabel = 'Messages';
@@ -49,7 +44,6 @@ class MessageResource extends Resource
                 TextInput::make('sender_email')->label('E-mail')->disabled(),
                 TextInput::make('subject')->label('Objet')->disabled(),
                 TextInput::make('source')->label('Source')->disabled(),
-                TextInput::make('conversation_id')->label('Téléphone / conversation')->disabled(),
                 Textarea::make('body')
                     ->label('Message reçu')
                     ->rows(6)
@@ -74,7 +68,6 @@ class MessageResource extends Resource
                 TextColumn::make('sender_name')->label('Nom')->searchable(),
                 TextColumn::make('sender_email')->label('E-mail')->searchable(),
                 TextColumn::make('subject')->label('Objet')->searchable(),
-                TextColumn::make('conversation_id')->label('Téléphone / conversation')->searchable(),
                 TextColumn::make('source')->label('Source'),
                 TextColumn::make('status')
                     ->label('Statut')

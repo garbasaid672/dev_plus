@@ -10,12 +10,10 @@ class ManageArticles extends ManageRecords
 {
     protected static string $resource = ArticleResource::class;
 
-    // Page
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()
-                ->label('Créer un article'),
+            CreateAction::make(),
         ];
     }
 }
