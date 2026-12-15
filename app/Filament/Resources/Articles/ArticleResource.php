@@ -2,11 +2,8 @@
 
 namespace App\Filament\Resources\Articles;
 
-// Les imports necessaures pour le fonctionnement de la ressources Article
-use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Filament\Resources\Articles\Pages\ManageArticles;
 use App\Models\Article;
-use App\Models\User;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -14,25 +11,22 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Support\Str;
 
-// Pour la gestion des articles dans l'interface d'administration de Filament, nous definissons la classe ArticleRessource qui etend la classe ressource de filament.
 class ArticleResource extends Resource
 {
-    use UsesDashboardNavigationSettings;
-
-    protected static string $customNavigationKey = 'articles';
-
     protected static ?string $model = Article::class;
 
     protected static ?string $navigationLabel = 'Articles';
@@ -58,11 +52,20 @@ class ArticleResource extends Resource
                     ->preload()
                     ->required(),
                 FileUpload::make('photo')
-                    ->label('Photo')
+                    ->label('Photo principale')
                     ->image()
                     ->disk('public')
                     ->directory('articles')
                     ->visibility('public'),
+                FileUpload::make('gallery')
+                    ->label('Galerie photos')
+                    ->image()
+                    ->multiple()
+                    ->reorderable()
+                    ->disk('public')
+                    ->directory('articles/gallery')
+                    ->visibility('public')
+                    ->columnSpanFull(),
                 TextInput::make('title')
                     ->label('Titre')
                     ->required()
@@ -72,17 +75,49 @@ class ArticleResource extends Resource
                     ->required()
                     ->maxLength(255)
                     ->unique(ignoreRecord: true),
+                TextInput::make('price')
+                    ->label('Prix de base')
+                    ->numeric()
+                    ->minValue(0)
+                    ->suffix(config('shop.currency', 'FCFA')),
+                Toggle::make('is_featured')
+                    ->label('Pièce phare (Accueil)')
+                    ->default(false),
                 Textarea::make('excerpt')
-                    ->label('Résumé')
+                    ->label('Résumé éditorial')
                     ->rows(3)
+                    ->columnSpanFull(),
+                Repeater::make('variants')
+                    ->label('Variantes (Tailles, Longueurs, Contenances)')
+                    ->schema([
+                        TextInput::make('group')
+                            ->label('Attribut (ex. Taille, Contenance)')
+                            ->maxLength(80),
+                        TextInput::make('label')
+                            ->label('Option (ex. 54, 50 ml, Noir)')
+                            ->required()
+                            ->maxLength(120),
+                        TextInput::make('price')
+                            ->label('Tarif spécifique')
+                            ->numeric()
+                            ->minValue(0)
+                            ->suffix(config('shop.currency', 'FCFA')),
+                        TextInput::make('sku')
+                            ->label('Référence')
+                            ->maxLength(80),
+                        Toggle::make('in_stock')
+                            ->label('Disponible')
+                            ->default(true),
+                    ])
+                    ->columns(2)
+                    ->defaultItems(0)
+                    ->addActionLabel('Ajouter une variante')
+                    ->collapsible()
                     ->columnSpanFull(),
                 Textarea::make('content')
                     ->label('Contenu')
                     ->required()
                     ->rows(12)
-                    ->disabled(fn (string $operation): bool => $operation === 'edit'
-                        && auth()->user() instanceof User
-                        && auth()->user()->isAssistant())
                     ->columnSpanFull(),
                 Select::make('status')
                     ->label('Statut')
@@ -105,25 +140,19 @@ class ArticleResource extends Resource
                     ->label('Photo')
                     ->disk('public')
                     ->visibility('public')
-                    ->imageSize(64)
                     ->square(),
-                TextColumn::make('title')
-                    ->label('Titre')
-                    ->description(fn (Article $record): ?string => filled($record->excerpt)
-                        ? Str::limit($record->excerpt, 90)
-                        : null)
-                    ->searchable()
-                    ->sortable(),
+                TextColumn::make('title')->label('Titre')->searchable()->sortable(),
                 TextColumn::make('category.name')->label('Catégorie')->sortable(),
+                TextColumn::make('price')
+                    ->label('Prix')
+                    ->numeric(decimalPlaces: 0)
+                    ->suffix(' '.config('shop.currency', 'FCFA'))
+                    ->sortable(),
+                IconColumn::make('is_featured')->label('Phare')->boolean(),
                 TextColumn::make('status')
                     ->label('Statut')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'published' => 'Publié',
-                        'draft' => 'Brouillon',
-                        default => $state,
-                    })
-                    ->color(fn (Article $record): string => $record->status === 'published' ? 'success' : 'warning'),
+                    ->color(fn (string $state): string => $state === 'published' ? 'success' : 'gray'),
                 TextColumn::make('published_at')->label('Publication')->dateTime()->sortable(),
                 TextColumn::make('created_at')->label('Créé le')->dateTime()->sortable(),
             ])
@@ -135,18 +164,8 @@ class ArticleResource extends Resource
                         'published' => 'Publié',
                     ]),
             ])
-            ->defaultSort('created_at', 'desc')
             ->recordActions([
-                EditAction::make()
-                    ->using(function (array $data, Article $record): void {
-                        $user = auth()->user();
-
-                        if ($user instanceof User && $user->isAssistant()) {
-                            unset($data['content']);
-                        }
-
-                        $record->update($data);
-                    }),
+                EditAction::make(),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

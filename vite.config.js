@@ -15,6 +15,12 @@ export default defineConfig({
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
+                    variable: '--font-sans',
+                }),
+                bunny('Cormorant Garamond', {
+                    weights: [300, 400, 500, 600],
+                    styles: ['normal', 'italic'],
+                    variable: '--font-serif',
                 }),
             ],
         }),

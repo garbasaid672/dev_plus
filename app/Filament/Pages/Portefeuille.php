@@ -2,14 +2,7 @@
 
 namespace App\Filament\Pages;
 
-use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Models\Order;
-use App\Models\User;
-use App\Services\WithdrawalService;
-use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -21,16 +14,6 @@ use Filament\Tables\Table;
 class Portefeuille extends Page implements HasTable
 {
     use InteractsWithTable;
-    use UsesDashboardNavigationSettings;
-
-    protected static string $customNavigationKey = 'wallet';
-
-    public static function canAccess(): bool
-    {
-        $user = auth()->user();
-
-        return $user instanceof User && $user->isAdmin();
-    }
 
     protected static ?string $navigationLabel = 'Wallet';
 
@@ -43,53 +26,6 @@ class Portefeuille extends Page implements HasTable
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedWallet;
 
     protected string $view = 'filament.pages.portefeuille';
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            Action::make('withdraw')
-                ->label('Retirer')
-                ->icon(Heroicon::OutlinedBanknotes)
-                ->modalHeading('Demande de retrait')
-                ->modalDescription(fn (WithdrawalService $withdrawalService): string => 'Solde disponible : '
-                    .number_format($withdrawalService->getAvailableBalance(), 0, ',', ' ').' FCFA')
-                ->form([
-                    TextInput::make('amount')
-                        ->label('Montant (FCFA)')
-                        ->numeric()
-                        ->integer()
-                        ->required()
-                        ->minValue(1000),
-                    Select::make('method')
-                        ->label('Opérateur')
-                        ->options(WithdrawalService::METHODS)
-                        ->required(),
-                    TextInput::make('account_details')
-                        ->label('Numéro de paiement')
-                        ->tel()
-                        ->required(),
-                ])
-                ->action(function (array $data, WithdrawalService $withdrawalService): void {
-                    $user = auth()->user();
-
-                    if (! $user instanceof User) {
-                        abort(401);
-                    }
-
-                    $withdrawalService->create(
-                        $user,
-                        (int) $data['amount'],
-                        $data['method'],
-                        $data['account_details'],
-                    );
-
-                    Notification::make()
-                        ->title('Demande de retrait envoyée')
-                        ->success()
-                        ->send();
-                }),
-        ];
-    }
 
     public function table(Table $table): Table
     {
@@ -143,6 +79,9 @@ class Portefeuille extends Page implements HasTable
             ->emptyStateDescription('Les commandes apparaîtront ici dès leur enregistrement.');
     }
 
+    /**
+     * @return array{confirmedRevenue: float, purchaseTotal: float, orderCount: int}
+     */
     protected function getViewData(): array
     {
         return [

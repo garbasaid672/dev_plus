@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Orders;
 
-use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Filament\Resources\Orders\Pages\ManageOrders;
 use App\Models\Order;
 use BackedEnum;
@@ -22,10 +21,6 @@ use Filament\Tables\Table;
 
 class OrderResource extends Resource
 {
-    use UsesDashboardNavigationSettings;
-
-    protected static string $customNavigationKey = 'orders';
-
     protected static ?string $model = Order::class;
 
     protected static ?string $navigationLabel = 'Commandes';

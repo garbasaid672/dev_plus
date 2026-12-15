@@ -2,12 +2,10 @@
 
 namespace App\Filament\Pages;
 
-use App\Filament\Concerns\UsesDashboardNavigationSettings;
-use App\Models\User; // Importation du modele pour la gestion des comptes users
+use App\Models\User;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -19,9 +17,6 @@ use Filament\Tables\Table;
 class Comptes extends Page implements HasTable
 {
     use InteractsWithTable;
-    use UsesDashboardNavigationSettings;
-
-    protected static string $customNavigationKey = 'accounts';
 
     protected static ?string $navigationLabel = 'Comptes';
 
@@ -29,32 +24,14 @@ class Comptes extends Page implements HasTable
 
     protected static ?int $navigationSort = 1;
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group'; // Protection de la page de gestion des comptes users
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
     protected string $view = 'filament.pages.comptes';
 
-    public static function canAccess(): bool
-    {
-        $user = auth()->user();
-
-        return $user instanceof User
-            && ($user->isAdmin() || ($user->isAssistant() && static::canAssistantAccessMenu()));
-    }
-
     public function table(Table $table): Table
-    { // Page de gestion des comptes utilisateurs
-        $user = auth()->user();
-
-        abort_unless($user instanceof User, 403);
-
-        $accountsQuery = User::query();
-
-        if (! $user->isAdmin()) {
-            $accountsQuery->whereKey($user->getKey());
-        }
-
+    {
         return $table
-            ->query($accountsQuery)
+            ->query(User::query())
             ->columns([
                 TextColumn::make('name')
                     ->label('Nom')
@@ -64,25 +41,17 @@ class Comptes extends Page implements HasTable
                     ->label('Adresse e-mail')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('role')
-                    ->label('Rôle')
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        User::ROLE_ADMIN => 'Administrateur',
-                        User::ROLE_ASSISTANT, User::ROLE_SUPERVISOR => 'Assistant',
-                        default => $state,
-                    })
-                    ->badge(),
                 TextColumn::make('created_at')
                     ->label('Créé le')
                     ->dateTime()
                     ->sortable(),
             ])
-            ->headerActions($user->isAdmin() ? [
+            ->headerActions([
                 CreateAction::make()
                     ->label('Créer un compte')
                     ->schema($this->accountFormSchema()),
-            ] : [])
-            ->recordActions($user->isAdmin() ? [
+            ])
+            ->recordActions([
                 EditAction::make()
                     ->label('Modifier')
                     ->schema($this->accountFormSchema()),
@@ -90,7 +59,7 @@ class Comptes extends Page implements HasTable
                     ->label('Supprimer')
                     ->icon(Heroicon::OutlinedTrash)
                     ->visible(fn (User $record): bool => $record->getKey() !== auth()->id()),
-            ] : [])
+            ])
             ->emptyStateHeading('Aucun compte')
             ->emptyStateDescription('Créez un compte pour permettre à une personne de se connecter à l’administration.');
     }
@@ -119,15 +88,6 @@ class Comptes extends Page implements HasTable
                 ->dehydrated(fn (?string $state): bool => filled($state))
                 ->minLength(8)
                 ->maxLength(255),
-            Select::make('role')
-                ->label('Rôle')
-                ->options(fn (string $operation): array => [
-                    User::ROLE_ADMIN => 'Administrateur',
-                    User::ROLE_ASSISTANT => 'Assistant',
-                    ...($operation === 'edit' ? [User::ROLE_SUPERVISOR => 'Assistant (ancien rôle)'] : []),
-                ])
-                ->default(User::ROLE_ASSISTANT)
-                ->required(),
         ];
     }
 }
