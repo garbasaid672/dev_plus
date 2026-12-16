@@ -23,10 +23,10 @@ class DashboardCustomization
             'brand_name' => 'DEV_PLUS',
             'navigation_position' => 'sidebar',
             'theme' => [
-                'primary_color' => '#2563eb',
-                'sidebar_color' => '#1b1f29',
-                'sidebar_accent_color' => '#f97316',
-                'content_background_color' => '#f3f5f9',
+                'primary_color' => '#B89362',
+                'sidebar_color' => '#0A0A0A',
+                'sidebar_accent_color' => '#D4AF7C',
+                'content_background_color' => '#F8F6F1',
             ],
             'groups' => self::defaultGroups(),
             'menus' => [
@@ -95,6 +95,13 @@ class DashboardCustomization
                             'description' => 'Les cinq derniers articles non publiés.',
                             'visible' => true,
                             'sort' => 70,
+                        ],
+                        'featured_articles' => [
+                            'label' => 'Articles de la page d’accueil',
+                            'title' => 'Articles affichés sur la page d’accueil',
+                            'description' => 'Les articles publiés mis en avant sur la page d’accueil publique.',
+                            'visible' => true,
+                            'sort' => 25,
                         ],
                     ],
                 ],

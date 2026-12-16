@@ -4,24 +4,37 @@ namespace App\Filament\Pages;
 
 use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Filament\Resources\AiResponseRules\AiResponseRuleResource;
+use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\Messages\MessageResource;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\AiResponseRule;
 use App\Models\Article;
+use App\Models\Menu;
 use App\Models\Message;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\Withdrawal;
 use App\Services\DashboardCustomization;
+use Filament\Notifications\Notification;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 class Dashboard extends BaseDashboard
 {
     use UsesDashboardNavigationSettings;
+    use WithFileUploads;
+
+    /**
+     * @var array<int, mixed>
+     */
+    public array $articlePhotoUploads = [];
 
     protected static string $customNavigationKey = 'home';
 
@@ -32,6 +45,46 @@ class Dashboard extends BaseDashboard
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
 
     protected string $view = 'filament.pages.dashboard';
+
+    public function updateArticlePhoto(int $articleId): void
+    {
+        $user = Auth::user();
+
+        abort_unless(
+            $user instanceof User
+            && ($user->isAdmin() || ($user->isAssistant() && Menu::isGrantedToAssistants('articles'))),
+            403,
+        );
+
+        $upload = $this->articlePhotoUploads[$articleId] ?? null;
+
+        if (! $upload instanceof TemporaryUploadedFile) {
+            throw ValidationException::withMessages([
+                "articlePhotoUploads.{$articleId}" => 'Choisissez une photo pour cet article.',
+            ]);
+        }
+
+        $this->validate([
+            "articlePhotoUploads.{$articleId}" => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $article = Article::query()->findOrFail($articleId);
+        $previousPhoto = $article->photo;
+
+        $article->photo = $upload->storePublicly('articles', 'public');
+        $article->save();
+
+        if (is_string($previousPhoto) && $previousPhoto !== '' && $previousPhoto !== $article->photo) {
+            Storage::disk('public')->delete($previousPhoto);
+        }
+
+        unset($this->articlePhotoUploads[$articleId]);
+
+        Notification::make()
+            ->title('Photo de l’article mise à jour')
+            ->success()
+            ->send();
+    }
 
     /**
      * @return array{
@@ -53,6 +106,7 @@ class Dashboard extends BaseDashboard
      *     orderStatusLabels: array<string, string>,
      *     recentOrders: Collection<int, Order>,
      *     recentDraftArticles: Collection<int, Article>,
+     *     recentPublishedArticles: Collection<int, Article>,
      *     recentMessages: Collection<int, Message>,
      *     ordersUrl: string,
      *     messagesUrl: string,
@@ -146,6 +200,15 @@ class Dashboard extends BaseDashboard
                 ->latest()
                 ->limit(5)
                 ->get(['id', 'title', 'created_at']),
+            'recentPublishedArticles' => Article::query()
+                ->published()
+                ->with('category')
+                ->orderByDesc('is_featured')
+                ->latest('published_at')
+                ->latest('id')
+                ->limit(5)
+                ->get(['id', 'category_id', 'title', 'photo', 'status', 'is_featured', 'published_at']),
+            'articlesUrl' => ArticleResource::getUrl(),
             'recentMessages' => Message::query()
                 ->whereIn('status', [Message::STATUS_PENDING, Message::STATUS_FAILED])
                 ->latest()

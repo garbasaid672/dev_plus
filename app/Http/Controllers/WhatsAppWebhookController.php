@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\ProcessWhatsAppMessageJob;
 use App\Models\Message;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class WhatsAppWebhookController extends Controller

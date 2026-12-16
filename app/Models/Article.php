@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class Article extends Model
@@ -43,6 +45,72 @@ class Article extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published');
+    }
+
+    /**
+     * @return list<int>
+     */
+    public static function homepageArticleIds(): array
+    {
+        if (! Schema::hasTable('public_home_pages')) {
+            return [];
+        }
+
+        $ids = PublicHomePage::query()->find(1)?->published_content['featured_article_ids'] ?? [];
+
+        if (! is_array($ids)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(
+            fn (mixed $id): int => is_numeric($id) ? (int) $id : 0,
+            $ids,
+        )));
+    }
+
+    public function scopeOnHomepage(Builder $query): Builder
+    {
+        $ids = static::homepageArticleIds();
+
+        $query->published();
+
+        return $ids !== []
+            ? $query->whereIn('id', $ids)
+            : $query->where('is_featured', true);
+    }
+
+    /**
+     * Articles affichés sur la page d’accueil publique, dans l’ordre choisi
+     * dans l’éditeur Page d’accueil (ou les pièces phares publiées par défaut).
+     *
+     * @return Collection<int, Article>
+     */
+    /**
+     * @param  list<int>|null  $selectedIds  Sélection explicite (aperçu du brouillon) ; null = sélection publiée.
+     */
+    public static function homepageArticles(?array $selectedIds = null): Collection
+    {
+        $ids = $selectedIds ?? static::homepageArticleIds();
+
+        if ($ids === []) {
+            return static::query()
+                ->published()
+                ->with('category')
+                ->where('is_featured', true)
+                ->orderByDesc('published_at')
+                ->latest('id')
+                ->get();
+        }
+
+        $positions = array_flip($ids);
+
+        return static::query()
+            ->published()
+            ->with('category')
+            ->whereIn('id', $ids)
+            ->get()
+            ->sortBy(fn (Article $article): int => $positions[$article->getKey()] ?? PHP_INT_MAX)
+            ->values();
     }
 
     public function coverUrl(): ?string

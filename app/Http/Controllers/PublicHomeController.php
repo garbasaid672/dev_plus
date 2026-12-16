@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Menu;
 use App\Models\PublicHomePage;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -21,16 +23,28 @@ class PublicHomeController extends Controller
         return $this->renderPage($publishedContent);
     }
 
-    public function preview(): View
+    public function preview(): View|RedirectResponse
     {
         $user = auth()->user();
 
-        abort_unless($user instanceof User && ($user->isAdmin() || $user->isAssistant()), 403);
+        abort_unless(
+            $user instanceof User
+            && ($user->isAdmin() || ($user->isAssistant() && Menu::isGrantedToAssistants('public_home'))),
+            403,
+        );
 
-        $draftContent = PublicHomePage::query()->find(1)?->draft_content
-            ?? PublicHomePage::defaultContent();
+        $page = PublicHomePage::query()->find(1);
+        $draftContent = $page?->draft_content;
+        $publishedContent = $page?->published_content;
 
-        return $this->renderPage($draftContent, isPreview: true);
+        // Aucun brouillon distinct du contenu publié : montrer la page d’accueil actuelle.
+        if ($draftContent === null || $draftContent == $publishedContent) {
+            return redirect()->route('home');
+        }
+
+        // Brouillon modifié : afficher la vraie page d’accueil avec les images et
+        // les articles du brouillon, exactement comme les visiteurs la verront après publication.
+        return app(StorefrontController::class)->home($draftContent, isPreview: true);
     }
 
     /**
@@ -122,11 +136,23 @@ class PublicHomeController extends Controller
         $content['button_is_external'] = is_string($content['button_url'])
             && filter_var($content['button_url'], FILTER_VALIDATE_URL) !== false;
 
+        $images = [];
+
+        foreach (array_keys($defaults['images']) as $imageKey) {
+            $path = $content['images'][$imageKey] ?? null;
+            $images[$imageKey] = is_string($path)
+                && Str::startsWith($path, 'public-home/images/')
+                && Storage::disk('public')->exists($path)
+                ? Storage::disk('public')->url($path)
+                : null;
+        }
+
         return view('public-home', [
             'content' => [
                 ...$defaults,
                 ...$content,
                 'theme' => $theme,
+                'images' => $images,
                 'menu_links' => $menuLinks,
                 'blocks' => $blocks,
             ],

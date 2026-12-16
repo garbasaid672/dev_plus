@@ -4,17 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\PublicHomePage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use PDOException;
 
 class StorefrontController extends Controller
 {
-    public function home(): View
+    public function home(?array $homepageContent = null, bool $isPreview = false): View
     {
         $categories = $this->safeCatalogQuery(
             fn (): Collection => Category::query()
@@ -26,14 +30,11 @@ class StorefrontController extends Controller
         );
 
         $featuredPieces = $this->safeCatalogQuery(
-            fn (): Collection => Article::query()
-                ->published()
-                ->with('category')
-                ->orderByDesc('is_featured')
-                ->latest('published_at')
-                ->latest('id')
-                ->limit(4)
-                ->get(),
+            fn (): Collection => Article::homepageArticles(
+                $homepageContent !== null
+                    ? (is_array($homepageContent['featured_article_ids'] ?? null) ? $homepageContent['featured_article_ids'] : [])
+                    : null,
+            )->take(4),
             collect(),
         );
 
@@ -45,7 +46,71 @@ class StorefrontController extends Controller
             'featuredPieces' => $featuredPieces,
             'abayaCategory' => $abayaCategory,
             'parfumCategory' => $parfumCategory,
+            'homepageTexts' => $this->homepageTexts($homepageContent),
+            'homepageImages' => $this->publishedHomepageImages($homepageContent['images'] ?? null),
+            'isPreview' => $isPreview,
         ]);
+    }
+
+    /**
+     * Textes éditables de la page d'accueil (éditeur « Page d'accueil » du dashboard),
+     * complétés par les valeurs par défaut pour les clés manquantes des anciens contenus.
+     *
+     * @param  array<string, mixed>|null  $contentOverride  Contenu du brouillon en aperçu ; null = contenu publié.
+     * @return array<string, string>
+     */
+    private function homepageTexts(?array $contentOverride = null): array
+    {
+        $defaults = PublicHomePage::defaultContent()['texts'];
+
+        $published = $contentOverride;
+
+        if ($published === null && Schema::hasTable('public_home_pages')) {
+            $published = PublicHomePage::query()->find(1)?->published_content;
+        }
+
+        $texts = $published['texts'] ?? null;
+
+        if (! is_array($texts)) {
+            return $defaults;
+        }
+
+        $merged = $defaults;
+
+        foreach ($texts as $key => $value) {
+            if (is_string($key) && is_string($value) && $value !== '') {
+                $merged[$key] = $value;
+            }
+        }
+
+        return $merged;
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $imagesOverride  Images du brouillon en aperçu ; null = contenu publié.
+     * @return array<string, string|null>
+     */
+    private function publishedHomepageImages(?array $imagesOverride = null): array
+    {
+        $slots = ['hero', 'abaya', 'fabric', 'perfume', 'scent'];
+        $images = [];
+
+        if ($imagesOverride === null && ! Schema::hasTable('public_home_pages')) {
+            return array_fill_keys($slots, null);
+        }
+
+        $published = $imagesOverride ?? (PublicHomePage::query()->find(1)?->published_content['images'] ?? []);
+
+        foreach ($slots as $slot) {
+            $path = $published["{$slot}_image"] ?? null;
+            $images[$slot] = is_string($path)
+                && Str::startsWith($path, 'public-home/images/')
+                && Storage::disk('public')->exists($path)
+                ? Storage::disk('public')->url($path)
+                : null;
+        }
+
+        return $images;
     }
 
     public function catalog(Request $request): View

@@ -1,4 +1,7 @@
 <x-filament-panels::page>
+    <a href="{{ route('withdrawal.create') }}" class="inline-flex items-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-500">
+    Demander un retrait
+    </a>
     <div class="grid gap-4 md:grid-cols-3">
         <x-filament::section>
             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Revenus confirmés</p>

@@ -10,12 +10,22 @@
         'perfume' => '/images/storefront/perfume-rocks.webp',
         'scent' => '/images/storefront/perfume-still-life.webp',
     ];
-    $heroPhoto = $heroPiece?->coverUrl() ?: $demoImages['hero'];
-    $abayaCategoryPhoto = $abayaCategory?->coverUrl() ?: $demoImages['abaya'];
-    $perfumeCategoryPhoto = $parfumCategory?->coverUrl() ?: $demoImages['perfume'];
+    foreach ($demoImages as $slot => $defaultImage) {
+        if (! empty($homepageImages[$slot] ?? null)) {
+            $demoImages[$slot] = $homepageImages[$slot];
+        }
+    }
+    $heroPhoto = $homepageImages['hero'] ?? $heroPiece?->coverUrl() ?: $demoImages['hero'];
+    $abayaCategoryPhoto = $homepageImages['abaya'] ?? $abayaCategory?->coverUrl() ?: $demoImages['abaya'];
+    $perfumeCategoryPhoto = $homepageImages['perfume'] ?? $parfumCategory?->coverUrl() ?: $demoImages['perfume'];
 @endphp
 
 <x-storefront.layout :dark-header="true" :categories="$categories">
+    @if ($isPreview ?? false)
+        <div class="bg-amber-100 px-4 py-3 text-center text-sm font-medium text-amber-950">
+            Aperçu du brouillon — cette version n’est pas encore visible aux visiteurs.
+        </div>
+    @endif
     {{-- 1. HERO ÉDITORIAL ASYMÉTRIQUE (Noir profond #0A0A0A) --}}
     <section class="relative bg-[#0A0A0A] text-[#F8F6F1] overflow-hidden">
         <div class="editorial-container py-12 sm:py-16 lg:py-24">
@@ -23,32 +33,32 @@
                 {{-- Colonne typographique (mord légèrement sur le visuel en desktop) --}}
                 <div class="relative z-10 order-2 lg:order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:pr-8">
                     <p data-gsap-hero-line class="editorial-kicker text-[#D4AF7C]">
-                        Campagne 01 · Cotonou &amp; Sur-Mesure
+                        {{ $homepageTexts['hero_kicker'] }}
                     </p>
 
                     <h1 class="mt-5 editorial-display text-[clamp(2.75rem,7vw,5.75rem)] text-[#F8F6F1]">
-                        <span data-gsap-hero-line class="block">L’allure</span>
-                        <span data-gsap-hero-line class="block italic font-light text-[#D4AF7C]">silencieuse.</span>
+                        <span data-gsap-hero-line class="block">{{ $homepageTexts['hero_title_1'] }}</span>
+                        <span data-gsap-hero-line class="block italic font-light text-[#D4AF7C]">{{ $homepageTexts['hero_title_2'] }}</span>
                     </h1>
 
                     <p data-gsap-hero-line class="mt-6 max-w-md text-sm sm:text-base leading-relaxed text-white/70">
-                        Des abayas taillées comme des pièces d’architecture fluide et des extraits de parfum pensés comme une seconde peau.
+                        {{ $homepageTexts['hero_subtitle'] }}
                     </p>
 
                     <div data-gsap-hero-line class="mt-10 flex flex-wrap items-center gap-8">
                         <a href="{{ route('catalog') }}" class="editorial-link text-[#F8F6F1] hover:text-[#D4AF7C]">
-                            <span>Découvrir la collection</span>
+                            <span>{{ $homepageTexts['hero_cta_catalog'] }}</span>
                             <span aria-hidden="true">→</span>
                         </a>
 
                         <a href="{{ $parfumHref }}" class="editorial-link text-white/65 hover:text-[#D4AF7C]">
-                            <span>Haute Parfumerie</span>
+                            <span>{{ $homepageTexts['hero_cta_perfume'] }}</span>
                         </a>
                     </div>
 
                     @if ($heroPiece)
                         <div data-gsap-hero-line class="mt-12 hidden lg:flex items-center gap-4 border-t border-white/10 pt-6 max-w-sm">
-                            <span class="editorial-kicker text-[10px] text-white/45">Pièce d’ouverture</span>
+                            <span class="editorial-kicker text-[10px] text-white/45">{{ $homepageTexts['hero_opening_label'] }}</span>
                             <a href="{{ route('product.show', $heroPiece->slug) }}" class="text-xs text-[#F8F6F1] hover:text-[#D4AF7C] transition-colors">
                                 {{ $heroPiece->title }} →
                             </a>
@@ -64,7 +74,7 @@
                             :alt="$heroPiece?->title ?? 'Silhouette en abaya noire — visuel de présentation'"
                             ratio="aspect-[4/5] lg:aspect-[5/6]"
                             slot-code="PLANCHE 01 · HERO-01"
-                            caption="Portrait éditorial en pied — Abaya soie de Médine en mouvement, lumière rasante sur décor minéral."
+                            :caption="$homepageTexts['hero_caption']"
                             theme="dark"
                             :eager="true"
                             :width="1400"
@@ -78,7 +88,7 @@
     </section>
 
     {{-- 2. MANIFESTE & SAVOIR-FAIRE (Ivoire noble #F8F6F1) --}}
-    <section class="bg-[#F8F6F1] text-[#0A0A0A] py-24 sm:py-28 lg:py-36">
+    <section class="bg-[#F8F6F1] dark:bg-[#141311] text-[#0A0A0A] dark:text-[#F8F6F1] py-24 sm:py-28 lg:py-36">
         <div class="editorial-container">
             <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
                 <div data-gsap-reveal class="lg:col-span-5">
@@ -87,40 +97,40 @@
                         alt="Gros plan sur les broderies et le tombé du tissu"
                         ratio="aspect-[4/5]"
                         slot-code="PLANCHE 02 · CRAFT-01"
-                        caption="Macro atelier — Broderie ton sur ton, passementerie fine et fluidité du crêpe de soie."
+                        :caption="$homepageTexts['craft_caption']"
                         theme="light"
                     />
                 </div>
 
                 <div data-gsap-reveal class="lg:col-span-6 lg:col-start-7">
-                    <p class="editorial-kicker text-[#6E685F]">01 / La Signature</p>
+                    <p class="editorial-kicker text-[#6E685F]">{{ $homepageTexts['craft_kicker'] }}</p>
 
-                    <h2 class="mt-5 editorial-title text-3xl sm:text-5xl lg:text-[3.35rem] text-[#0A0A0A]">
-                        Une élégance qui ne cherche jamais à convaincre par l’excès.
+                    <h2 class="mt-5 editorial-title text-3xl sm:text-5xl lg:text-[3.35rem] text-[#0A0A0A] dark:text-[#F8F6F1]">
+                        {{ $homepageTexts['craft_title'] }}
                     </h2>
 
                     <p class="mt-6 max-w-xl text-sm sm:text-base leading-relaxed text-[#6E685F]">
-                        Chez Sarahluxury ABAYA, chaque pièce naît de la retenue : un tombé net qui accompagne la démarche, des matières respirantes adaptées aux climats chauds, et des finitions intérieures aussi soignées que le drapé visible.
+                        {{ $homepageTexts['craft_text'] }}
                     </p>
 
                     <div class="mt-10 grid grid-cols-1 gap-6 border-t border-[#0A0A0A]/12 pt-8 sm:grid-cols-2">
                         <div>
-                            <p class="editorial-kicker text-[10px] text-[#0A0A0A]">Matières nobles</p>
+                            <p class="editorial-kicker text-[10px] text-[#0A0A0A] dark:text-[#F8F6F1]">{{ $homepageTexts['craft_point1_title'] }}</p>
                             <p class="mt-2 text-sm leading-relaxed text-[#6E685F]">
-                                Soie de Médine sélectionnée, crêpe fluide et lin lavé au tombé architectural.
+                                {{ $homepageTexts['craft_point1_text'] }}
                             </p>
                         </div>
                         <div>
-                            <p class="editorial-kicker text-[10px] text-[#0A0A0A]">Justesse des longueurs</p>
+                            <p class="editorial-kicker text-[10px] text-[#0A0A0A] dark:text-[#F8F6F1]">{{ $homepageTexts['craft_point2_title'] }}</p>
                             <p class="mt-2 text-sm leading-relaxed text-[#6E685F]">
-                                Coupes étudiées du 52 au 60 avec ajustement atelier sur simple demande.
+                                {{ $homepageTexts['craft_point2_text'] }}
                             </p>
                         </div>
                     </div>
 
                     <div class="mt-10">
-                        <a href="{{ route('pages.maison') }}" class="editorial-link text-[#0A0A0A] hover:text-[#B89362]">
-                            <span>Lire l’histoire de la Maison</span>
+                        <a href="{{ route('pages.maison') }}" class="editorial-link text-[#0A0A0A] dark:text-[#F8F6F1] hover:text-[#B89362]">
+                            <span>{{ $homepageTexts['craft_cta'] }}</span>
                             <span aria-hidden="true">→</span>
                         </a>
                     </div>
@@ -130,17 +140,17 @@
     </section>
 
     {{-- 3. DIPTYQUE ASYMÉTRIQUE DES UNIVERS (Abayas & Parfumerie) --}}
-    <section class="bg-[#ECE7DD]/55 border-y border-[#0A0A0A]/10 py-24 lg:py-32">
+    <section class="bg-[#ECE7DD]/55 dark:bg-[#141311]/80 border-y border-[#0A0A0A]/10 dark:border-white/10 py-24 lg:py-32">
         <div class="editorial-container">
             <div data-gsap-reveal class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="editorial-kicker text-[#6E685F]">02 / Deux Univers</p>
-                    <h2 class="mt-3 editorial-title text-3xl sm:text-5xl text-[#0A0A0A]">
-                        Le geste et le sillage
+                    <p class="editorial-kicker text-[#6E685F]">{{ $homepageTexts['univers_kicker'] }}</p>
+                    <h2 class="mt-3 editorial-title text-3xl sm:text-5xl text-[#0A0A0A] dark:text-[#F8F6F1]">
+                        {{ $homepageTexts['univers_title'] }}
                     </h2>
                 </div>
-                <a href="{{ route('catalog') }}" class="editorial-link text-[#0A0A0A] hover:text-[#B89362]">
-                    <span>Voir tout le catalogue</span>
+                <a href="{{ route('catalog') }}" class="editorial-link text-[#0A0A0A] dark:text-[#F8F6F1] hover:text-[#B89362]">
+                    <span>{{ $homepageTexts['univers_cta_all'] }}</span>
                     <span aria-hidden="true">→</span>
                 </a>
             </div>
@@ -154,17 +164,17 @@
                             :alt="$abayaCategory?->name ?? 'Abayas Couture'"
                             ratio="aspect-[4/5]"
                             slot-code="PLANCHE 03 · UNIV-ABAYA"
-                            caption="Campagne Abayas Couture — Silhouette élancée, manches drapées, lumière naturelle d’atelier."
+                            :caption="$homepageTexts['abaya_caption']"
                             theme="light"
                         />
                         <div class="mt-5 flex items-baseline justify-between gap-4 border-b border-[#0A0A0A]/15 pb-5">
                             <div>
-                                <p class="editorial-kicker text-[10px] text-[#6E685F]">Vestiaire</p>
-                                <h3 class="mt-1 font-serif text-3xl sm:text-4xl text-[#0A0A0A] group-hover:text-[#B89362] transition-colors">
+                                <p class="editorial-kicker text-[10px] text-[#6E685F]">{{ $homepageTexts['abaya_kicker'] }}</p>
+                                <h3 class="mt-1 font-serif text-3xl sm:text-4xl text-[#0A0A0A] dark:text-[#F8F6F1] group-hover:text-[#B89362] transition-colors">
                                     {{ $abayaCategory?->name ?? 'Abayas Couture' }}
                                 </h3>
                             </div>
-                            <span class="editorial-kicker text-[10px] text-[#0A0A0A]">Explorer →</span>
+                            <span class="editorial-kicker text-[10px] text-[#0A0A0A] dark:text-[#F8F6F1]">{{ $homepageTexts['abaya_explore'] }}</span>
                         </div>
                     </a>
                 </div>
@@ -177,17 +187,17 @@
                             :alt="$parfumCategory?->name ?? 'Haute Parfumerie'"
                             ratio="aspect-[3/4]"
                             slot-code="PLANCHE 04 · UNIV-PARFUM"
-                            caption="Nature morte sensorielle — Flacon ambré posé sur pierre brute, reflets chauds."
+                            :caption="$homepageTexts['perfume_caption']"
                             theme="light"
                         />
                         <div class="mt-5 flex items-baseline justify-between gap-4 border-b border-[#0A0A0A]/15 pb-5">
                             <div>
-                                <p class="editorial-kicker text-[10px] text-[#6E685F]">Olfactif</p>
-                                <h3 class="mt-1 font-serif text-3xl sm:text-4xl text-[#0A0A0A] group-hover:text-[#B89362] transition-colors">
+                                <p class="editorial-kicker text-[10px] text-[#6E685F]">{{ $homepageTexts['perfume_kicker'] }}</p>
+                                <h3 class="mt-1 font-serif text-3xl sm:text-4xl text-[#0A0A0A] dark:text-[#F8F6F1] group-hover:text-[#B89362] transition-colors">
                                     {{ $parfumCategory?->name ?? 'Haute Parfumerie' }}
                                 </h3>
                             </div>
-                            <span class="editorial-kicker text-[10px] text-[#0A0A0A]">Explorer →</span>
+                            <span class="editorial-kicker text-[10px] text-[#0A0A0A] dark:text-[#F8F6F1]">{{ $homepageTexts['perfume_explore'] }}</span>
                         </div>
                     </a>
                 </div>
@@ -196,18 +206,18 @@
     </section>
 
     {{-- 4. SÉLECTION PIÈCES PHARES (Composition éditoriale non uniforme) --}}
-    <section class="bg-[#F8F6F1] py-24 lg:py-36">
+    <section class="bg-[#F8F6F1] dark:bg-[#141311] py-24 lg:py-36">
         <div class="editorial-container">
             <div data-gsap-reveal class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
                 <div class="lg:col-span-7">
-                    <p class="editorial-kicker text-[#6E685F]">03 / Sélection Choisie</p>
-                    <h2 class="mt-3 editorial-title text-3xl sm:text-5xl text-[#0A0A0A]">
-                        Pièces de la saison
+                    <p class="editorial-kicker text-[#6E685F]">{{ $homepageTexts['selection_kicker'] }}</p>
+                    <h2 class="mt-3 editorial-title text-3xl sm:text-5xl text-[#0A0A0A] dark:text-[#F8F6F1]">
+                        {{ $homepageTexts['selection_title'] }}
                     </h2>
                 </div>
                 <div class="lg:col-span-5 lg:text-right">
                     <p class="text-sm leading-relaxed text-[#6E685F]">
-                        Chaque pièce est produite en série limitée afin de préserver la tenue des coupes et la rareté des étoffes.
+                        {{ $homepageTexts['selection_text'] }}
                     </p>
                 </div>
             </div>
@@ -278,40 +288,40 @@
                         alt="Composition olfactive Sarahluxury — Oud, Ambre et Musc"
                         ratio="aspect-[4/5] lg:aspect-[5/6]"
                         slot-code="PLANCHE 05 · SCENT-01"
-                        caption="Clair-obscur olfactif — Verre fumé, bois de oud, résine d’ambre et étoffe sombre."
+                        :caption="$homepageTexts['scent_caption']"
                         theme="dark"
                     />
                 </div>
 
                 <div data-gsap-reveal class="lg:col-span-5 lg:col-start-8">
-                    <p class="editorial-kicker text-[#D4AF7C]">04 / Architecture Olfactive</p>
+                    <p class="editorial-kicker text-[#D4AF7C]">{{ $homepageTexts['scent_kicker'] }}</p>
 
                     <h2 class="mt-4 editorial-display text-4xl sm:text-5xl lg:text-6xl text-[#F8F6F1]">
-                        Le sillage comme dernière étoffe.
+                        {{ $homepageTexts['scent_title'] }}
                     </h2>
 
                     <p class="mt-6 text-sm sm:text-base leading-relaxed text-white/65">
-                        Conçus pour dialoguer avec les fibres naturelles, nos extraits privilégient la tenue lente et la profondeur sans lourdeur.
+                        {{ $homepageTexts['scent_text'] }}
                     </p>
 
                     <dl class="mt-10 divide-y divide-white/12 border-y border-white/12">
                         <div class="flex items-baseline justify-between gap-6 py-4">
-                            <dt class="editorial-kicker text-[10px] text-[#D4AF7C]">Tête</dt>
-                            <dd class="text-sm text-white/85 text-right">Bergamote noire, safran sec, cardamome</dd>
+                            <dt class="editorial-kicker text-[10px] text-[#D4AF7C]">{{ $homepageTexts['scent_head_label'] }}</dt>
+                            <dd class="text-sm text-white/85 text-right">{{ $homepageTexts['scent_head_value'] }}</dd>
                         </div>
                         <div class="flex items-baseline justify-between gap-6 py-4">
-                            <dt class="editorial-kicker text-[10px] text-[#D4AF7C]">Cœur</dt>
-                            <dd class="text-sm text-white/85 text-right">Rose de Taïf, encens oliban, iris poudré</dd>
+                            <dt class="editorial-kicker text-[10px] text-[#D4AF7C]">{{ $homepageTexts['scent_heart_label'] }}</dt>
+                            <dd class="text-sm text-white/85 text-right">{{ $homepageTexts['scent_heart_value'] }}</dd>
                         </div>
                         <div class="flex items-baseline justify-between gap-6 py-4">
-                            <dt class="editorial-kicker text-[10px] text-[#D4AF7C]">Fond</dt>
-                            <dd class="text-sm text-white/85 text-right">Oud doux, ambre gris, santal lacté</dd>
+                            <dt class="editorial-kicker text-[10px] text-[#D4AF7C]">{{ $homepageTexts['scent_base_label'] }}</dt>
+                            <dd class="text-sm text-white/85 text-right">{{ $homepageTexts['scent_base_value'] }}</dd>
                         </div>
                     </dl>
 
                     <div class="mt-10">
                         <a href="{{ $parfumHref }}" class="editorial-link text-[#F8F6F1] hover:text-[#D4AF7C]">
-                            <span>Explorer les sillages</span>
+                            <span>{{ $homepageTexts['scent_cta'] }}</span>
                             <span aria-hidden="true">→</span>
                         </a>
                     </div>
@@ -321,46 +331,46 @@
     </section>
 
     {{-- 6. CONFIANCE & CONCIERGERIE PRIVÉE (#F8F6F1) --}}
-    <section class="bg-[#F8F6F1] text-[#0A0A0A] py-24 lg:py-32">
+    <section class="bg-[#F8F6F1] dark:bg-[#141311] text-[#0A0A0A] dark:text-[#F8F6F1] py-24 lg:py-32">
         <div class="editorial-container">
             <div data-gsap-reveal class="grid grid-cols-1 gap-12 lg:grid-cols-12">
                 <div class="lg:col-span-4">
-                    <p class="editorial-kicker text-[#6E685F]">05 / Service Maison</p>
-                    <h2 class="mt-3 editorial-title text-3xl sm:text-4xl text-[#0A0A0A]">
-                        Un accompagnement à la mesure de chaque pièce.
+                    <p class="editorial-kicker text-[#6E685F]">{{ $homepageTexts['service_kicker'] }}</p>
+                    <h2 class="mt-3 editorial-title text-3xl sm:text-4xl text-[#0A0A0A] dark:text-[#F8F6F1]">
+                        {{ $homepageTexts['service_title'] }}
                     </h2>
                 </div>
 
                 <div class="grid grid-cols-1 gap-10 sm:grid-cols-3 lg:col-span-8">
                     <div class="border-t border-[#0A0A0A]/15 pt-6">
                         <span class="font-serif text-2xl text-[#B89362]">I.</span>
-                        <h3 class="mt-3 text-sm font-medium tracking-wide uppercase">Ajustement atelier</h3>
+                        <h3 class="mt-3 text-sm font-medium tracking-wide uppercase">{{ $homepageTexts['service1_title'] }}</h3>
                         <p class="mt-2 text-sm leading-relaxed text-[#6E685F]">
-                            Conseil personnalisé sur la stature et ajustement de longueur avant expédition.
+                            {{ $homepageTexts['service1_text'] }}
                         </p>
                     </div>
 
                     <div class="border-t border-[#0A0A0A]/15 pt-6">
                         <span class="font-serif text-2xl text-[#B89362]">II.</span>
-                        <h3 class="mt-3 text-sm font-medium tracking-wide uppercase">Livraison soignée</h3>
+                        <h3 class="mt-3 text-sm font-medium tracking-wide uppercase">{{ $homepageTexts['service2_title'] }}</h3>
                         <p class="mt-2 text-sm leading-relaxed text-[#6E685F]">
-                            Écrin maison, papier de soie parfumé et remise en main propre à Cotonou ou expédition suivie.
+                            {{ $homepageTexts['service2_text'] }}
                         </p>
                     </div>
 
                     <div class="border-t border-[#0A0A0A]/15 pt-6">
                         <span class="font-serif text-2xl text-[#B89362]">III.</span>
-                        <h3 class="mt-3 text-sm font-medium tracking-wide uppercase">Conciergerie directe</h3>
+                        <h3 class="mt-3 text-sm font-medium tracking-wide uppercase">{{ $homepageTexts['service3_title'] }}</h3>
                         <p class="mt-2 text-sm leading-relaxed text-[#6E685F]">
-                            Échangez directement sur WhatsApp pour vérifier une teinte, une disponibilité ou une note olfactive.
+                            {{ $homepageTexts['service3_text'] }}
                         </p>
                     </div>
                 </div>
             </div>
 
             <div data-gsap-reveal class="mt-16 flex flex-col items-start justify-between gap-6 border-t border-[#0A0A0A]/15 pt-10 sm:flex-row sm:items-center">
-                <p class="font-serif text-2xl sm:text-3xl italic text-[#0A0A0A]">
-                    Besoin d’un conseil privé sur une coupe ou un parfum ?
+                <p class="font-serif text-2xl sm:text-3xl italic text-[#0A0A0A] dark:text-[#F8F6F1]">
+                    {{ $homepageTexts['advice_text'] }}
                 </p>
                 <a
                     href="{{ \App\Support\ShopHelper::whatsappUrl('Bonjour Sarahluxury ABAYA, je souhaite un conseil personnalisé.') }}"
@@ -368,7 +378,7 @@
                     rel="noopener noreferrer"
                     class="inline-flex items-center gap-3 bg-[#0A0A0A] px-7 py-4 text-xs font-medium tracking-[0.2em] uppercase text-[#F8F6F1] transition-colors hover:bg-[#141311] hover:text-[#D4AF7C]"
                 >
-                    <span>Contacter la conciergerie</span>
+                    <span>{{ $homepageTexts['advice_cta'] }}</span>
                     <span aria-hidden="true">↗</span>
                 </a>
             </div>

@@ -192,7 +192,22 @@
                                 </template>
                             </div>
                         @endif
+                          <form method="GET" action="{{ route('checkout.create') }}" class="space-y-3">
+    <input type="hidden" name="article_id" value="{{ $article->id }}">
+    <input type="hidden" name="variant_label" x-bind:value="selectedVariant?.label ?? ''">
 
+    <label class="flex items-center justify-between gap-4 text-sm">
+        <span>Quantité</span>
+        <input type="number" name="quantity" value="1" min="1" max="20" required
+               class="w-24 border border-black/20 px-3 py-2 text-center">
+    </label>
+
+    <button type="submit"
+            class="flex w-full items-center justify-between bg-[#B89362] px-6 py-4 text-xs font-medium tracking-[0.2em] uppercase text-black transition-colors hover:bg-[#a8845a]">
+        <span>Payer maintenant</span>
+        <span aria-hidden="true">→</span>
+    </button>
+</form>
                         {{-- Actions principales --}}
                         <div class="mt-8 space-y-3 border-t border-[#0A0A0A]/12 pt-6">
                             <a

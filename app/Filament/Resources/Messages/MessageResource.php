@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Messages;
 
+use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Filament\Resources\Messages\Pages\ManageMessages;
+use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Message;
 use App\Services\GeminiReplyException;
 use App\Services\GeminiReplyService;
@@ -24,6 +26,10 @@ use Illuminate\Support\Facades\Log;
 
 class MessageResource extends Resource
 {
+    use UsesDashboardNavigationSettings;
+
+    protected static string $customNavigationKey = 'messages';
+
     protected static ?string $model = Message::class;
 
     protected static ?string $navigationLabel = 'Messages';
@@ -106,6 +112,11 @@ class MessageResource extends Resource
                                 ->send();
                         }
                     }),
+                Action::make('createOrder')
+                    ->label('Créer une commande')
+                    ->icon(Heroicon::OutlinedShoppingBag)
+                    ->visible(fn (Message $record): bool => $record->source === 'whatsapp')
+                    ->url(fn (Message $record): string => OrderResource::getUrl('create', ['message' => $record->getKey()])),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

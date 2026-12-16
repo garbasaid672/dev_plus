@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Concerns\UsesDashboardNavigationSettings;
+use App\Models\Article;
 use App\Models\PublicHomePage;
 use App\Models\User;
 use App\Services\DashboardCustomization;
@@ -46,6 +47,8 @@ class PublicHomePageEditor extends Page
     public array $data = [];
 
     public string $newBlockType = 'text';
+
+    public string $newFeaturedArticleId = '';
 
     public static function canAccess(): bool
     {
@@ -181,6 +184,93 @@ class PublicHomePageEditor extends Page
         $this->data['menu_links'] = array_values($this->data['menu_links']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getViewData(): array
+    {
+        $ids = array_map('intval', $this->data['featured_article_ids'] ?? []);
+        $positions = array_flip($ids);
+
+        return [
+            'publishedArticles' => Article::query()
+                ->published()
+                ->with('category')
+                ->orderBy('title')
+                ->get(['id', 'category_id', 'title', 'status', 'is_featured']),
+            'featuredArticles' => Article::query()
+                ->with('category')
+                ->whereIn('id', $ids)
+                ->get()
+                ->sortBy(fn (Article $article): int => $positions[$article->getKey()] ?? PHP_INT_MAX)
+                ->values(),
+        ];
+    }
+
+    public function addFeaturedArticle(): void
+    {
+        $this->authorizeEditor();
+
+        $validated = $this->validate([
+            'newFeaturedArticleId' => ['required', 'integer', 'exists:articles,id'],
+        ]);
+
+        $articleId = (int) $validated['newFeaturedArticleId'];
+
+        if (! Article::query()->published()->whereKey($articleId)->exists()) {
+            throw ValidationException::withMessages([
+                'newFeaturedArticleId' => 'Seuls les articles publiés peuvent être mis en avant sur la page d’accueil.',
+            ]);
+        }
+
+        $this->data['featured_article_ids'] ??= [];
+
+        if (! in_array($articleId, $this->data['featured_article_ids'], true)
+            && count($this->data['featured_article_ids']) < 8) {
+            $this->data['featured_article_ids'][] = $articleId;
+        }
+
+        $this->newFeaturedArticleId = '';
+    }
+
+    public function moveFeaturedArticleUp(int $index): void
+    {
+        $this->authorizeEditor();
+
+        if ($index <= 0 || ! isset($this->data['featured_article_ids'][$index])) {
+            return;
+        }
+
+        [$this->data['featured_article_ids'][$index - 1], $this->data['featured_article_ids'][$index]]
+            = [$this->data['featured_article_ids'][$index], $this->data['featured_article_ids'][$index - 1]];
+    }
+
+    public function moveFeaturedArticleDown(int $index): void
+    {
+        $this->authorizeEditor();
+
+        if (! isset($this->data['featured_article_ids'][$index], $this->data['featured_article_ids'][$index + 1])) {
+            return;
+        }
+
+        [$this->data['featured_article_ids'][$index + 1], $this->data['featured_article_ids'][$index]]
+            = [$this->data['featured_article_ids'][$index], $this->data['featured_article_ids'][$index + 1]];
+    }
+
+    public function removeFeaturedArticle(int $index): void
+    {
+        $this->authorizeEditor();
+
+        if (! array_key_exists($index, $this->data['featured_article_ids'] ?? [])) {
+            throw ValidationException::withMessages([
+                'data.featured_article_ids' => 'Cet article n’est plus dans la sélection.',
+            ]);
+        }
+
+        unset($this->data['featured_article_ids'][$index]);
+        $this->data['featured_article_ids'] = array_values($this->data['featured_article_ids']);
+    }
+
     public function saveDraft(): void
     {
         $this->persist(publish: false);
@@ -189,6 +279,30 @@ class PublicHomePageEditor extends Page
     public function publish(): void
     {
         $this->persist(publish: true);
+    }
+
+    public function preview(): void
+    {
+        $this->authorizeEditor();
+
+        $savedDraft = PublicHomePage::query()->find(1)?->draft_content
+            ?? PublicHomePage::defaultContent();
+
+        $hasUpload = collect($this->data['blocks'] ?? [])
+            ->contains(fn (mixed $block): bool => is_array($block)
+                && (($block['image_upload'] ?? null) instanceof TemporaryUploadedFile
+                    || ($block['video_upload'] ?? null) instanceof TemporaryUploadedFile))
+            || collect($this->data['images'] ?? [])
+                ->contains(fn (mixed $image): bool => $image instanceof TemporaryUploadedFile);
+
+        // Modifications non enregistrées : les sauvegarder en brouillon avant l’aperçu.
+        // Sans modification, on laisse la route d’aperçu décider : brouillon différent du publié,
+        // ou redirection vers la page d’accueil actuelle si rien n’a changé.
+        if ($hasUpload || self::prepareEditorData($this->data) != self::prepareEditorData($savedDraft)) {
+            $this->persist(publish: false);
+        }
+
+        $this->js("window.open('".route('home.preview')."', '_blank')");
     }
 
     /**
@@ -209,6 +323,15 @@ class PublicHomePageEditor extends Page
         }
         unset($block);
 
+        $content['images'] = array_replace_recursive(
+            PublicHomePage::defaultContent()['images'],
+            is_array($content['images'] ?? null) ? $content['images'] : [],
+        );
+
+        foreach (array_keys(PublicHomePage::defaultContent()['images']) as $imageKey) {
+            $content['images']["{$imageKey}_upload"] = null;
+        }
+
         return $content;
     }
 
@@ -217,8 +340,8 @@ class PublicHomePageEditor extends Page
      */
     private function rules(): array
     {
-        return [
-            'data' => ['required', 'array:title,description,button_label,button_url,theme,menu_links,blocks'],
+        $rules = [
+            'data' => ['required', 'array:title,description,button_label,button_url,texts,theme,images,featured_article_ids,menu_links,blocks'],
             'data.title' => ['required', 'string', 'max:120'],
             'data.description' => ['nullable', 'string', 'max:1000'],
             'data.button_label' => ['nullable', 'string', 'max:60'],
@@ -227,6 +350,19 @@ class PublicHomePageEditor extends Page
             'data.theme.background_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'data.theme.text_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'data.theme.accent_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'data.images' => ['required', 'array:hero_image,abaya_image,fabric_image,perfume_image,scent_image,hero_image_upload,abaya_image_upload,fabric_image_upload,perfume_image_upload,scent_image_upload'],
+            'data.images.hero_image' => ['nullable', 'string', 'max:255'],
+            'data.images.abaya_image' => ['nullable', 'string', 'max:255'],
+            'data.images.fabric_image' => ['nullable', 'string', 'max:255'],
+            'data.images.perfume_image' => ['nullable', 'string', 'max:255'],
+            'data.images.scent_image' => ['nullable', 'string', 'max:255'],
+            'data.images.hero_image_upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'data.images.abaya_image_upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'data.images.fabric_image_upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'data.images.perfume_image_upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'data.images.scent_image_upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'data.featured_article_ids' => ['present', 'array', 'max:8'],
+            'data.featured_article_ids.*' => ['integer', 'distinct', 'exists:articles,id'],
             'data.menu_links' => ['present', 'array', 'max:20'],
             'data.menu_links.*' => ['required', 'array:id,label,url,location'],
             'data.menu_links.*.id' => ['required', 'string', 'max:64', 'distinct'],
@@ -244,6 +380,14 @@ class PublicHomePageEditor extends Page
             'data.blocks.*.image_upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'data.blocks.*.video_upload' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'max:10240'],
         ];
+
+        $rules['data.texts'] = ['nullable', 'array'];
+
+        foreach (array_keys(PublicHomePage::defaultContent()['texts']) as $textKey) {
+            $rules['data.texts.'.$textKey] = ['nullable', 'string', 'max:1000'];
+        }
+
+        return $rules;
     }
 
     private function persist(bool $publish): void
@@ -261,6 +405,7 @@ class PublicHomePageEditor extends Page
             ...$this->mediaPaths($previousPublished),
         ]);
         $content = $this->storeBlockMedia($validated, $previousDraft['blocks'] ?? []);
+        $content['images'] = $this->storeHomepageImages($validated['images'], $previousDraft['images'] ?? []);
 
         $page ??= new PublicHomePage;
 
@@ -410,7 +555,37 @@ class PublicHomePageEditor extends Page
             }
         }
 
+        foreach (($content['images'] ?? []) as $imagePath) {
+            if (is_string($imagePath) && Str::startsWith($imagePath, 'public-home/images/')) {
+                $paths[] = $imagePath;
+            }
+        }
+
         return $paths;
+    }
+
+    /**
+     * @param  array<string, mixed>  $images
+     * @param  array<string, mixed>  $previousImages
+     * @return array<string, string|null>
+     */
+    private function storeHomepageImages(array $images, array $previousImages): array
+    {
+        $stored = [];
+
+        foreach (array_keys(PublicHomePage::defaultContent()['images']) as $slot) {
+            $upload = $images["{$slot}_upload"] ?? null;
+
+            if ($upload instanceof TemporaryUploadedFile) {
+                $stored[$slot] = $upload->storePublicly('public-home/images', 'public');
+            } else {
+                $stored[$slot] = is_string($previousImages[$slot] ?? null)
+                    ? $previousImages[$slot]
+                    : null;
+            }
+        }
+
+        return $stored;
     }
 
     private function linkRule(): Closure

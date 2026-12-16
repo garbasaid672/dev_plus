@@ -2,31 +2,56 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/components/storefront/**/*';
 
+/* Classes de la vitrine utilisées par le header/footer sur la page de connexion. */
+.editorial-container {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.editorial-kicker {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+/* Palette alignée sur la vitrine : obsidian #0A0A0A, charcoal #141311,
+   ivory #F8F6F1, sand #ECE7DD, taupe #6E685F, champagne #D4AF7C. */
 .fi-sidebar {
-    background-color: #0f172a;
+    background-color: #0a0a0a;
 }
 
 .fi-sidebar .fi-sidebar-header {
-    background-color: #0a1020;
+    background-color: #141311;
     box-shadow: none;
 }
 
-.fi-sidebar .fi-sidebar-group-label,
+.fi-sidebar .fi-sidebar-group-label {
+    color: #a8a094;
+}
+
 .fi-sidebar .fi-sidebar-item-label,
 .fi-sidebar .fi-sidebar-item-btn > .fi-icon {
-    color: #fff;
+    color: #ece7dd;
 }
 
 .fi-sidebar .fi-sidebar-item-btn:hover,
-.fi-sidebar .fi-sidebar-item-btn:focus-visible,
+.fi-sidebar .fi-sidebar-item-btn:focus-visible {
+    background-color: rgb(212 175 124 / 12%);
+}
+
 .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    background-color: rgb(255 255 255 / 16%);
+    background-color: rgb(212 175 124 / 18%);
 }
 
 .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
 .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
-    color: #fff;
+    color: #d4af7c;
 }
 
 /* Boutons de réduction / ouverture de la sidebar */
@@ -34,9 +59,9 @@
 .fi-sidebar .fi-sidebar-collapse-btn,
 .fi-sidebar .fi-sidebar-open-collapse-sidebar-btn,
 .fi-sidebar .fi-sidebar-close-collapse-sidebar-btn {
-    color: #fff;
+    color: #ece7dd;
 }
 
 .fi-sidebar .fi-icon-btn:hover {
-    background-color: rgb(255 255 255 / 12%);
+    background-color: rgb(212 175 124 / 14%);
 }

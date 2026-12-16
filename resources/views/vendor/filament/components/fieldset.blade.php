@@ -16,10 +16,7 @@
 >
     @if (filled($label))
         <legend>
-            {{ $label }}@if ($required)<sup aria-hidden="true" class="fi-fieldset-label-required-mark">*</sup>
-                <span class="fi-sr-only">
-                    {{ __('filament::components/required-mark.label') }}
-                </span>
+            {{ $label }}@if ($required)<sup class="fi-fieldset-label-required-mark">*</sup>
             @endif
         </legend>
     @endif

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\Menu;
 use App\Models\User;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -28,10 +29,26 @@ class Comptes extends Page implements HasTable
 
     protected string $view = 'filament.pages.comptes';
 
+    public static function canAccess(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User
+            && ($user->isAdmin() || ($user->isAssistant() && Menu::isGrantedToAssistants('accounts')));
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return static::canAccess();
+    }
+
     public function table(Table $table): Table
     {
         return $table
-            ->query(User::query())
+            ->query(User::query()->when(
+                static::isAssistantUser(),
+                fn ($query) => $query->where('role', '!=', User::ROLE_ADMIN),
+            ))
             ->columns([
                 TextColumn::make('name')
                     ->label('Nom')
@@ -49,19 +66,38 @@ class Comptes extends Page implements HasTable
             ->headerActions([
                 CreateAction::make()
                     ->label('Créer un compte')
-                    ->schema($this->accountFormSchema()),
+                    ->schema($this->accountFormSchema())
+                    ->mutateDataUsing(fn (array $data): array => [
+                        ...$data,
+                        'role' => static::isAssistantUser()
+                            ? User::ROLE_ASSISTANT
+                            : ($data['role'] ?? User::ROLE_ADMIN),
+                    ]),
             ])
             ->recordActions([
                 EditAction::make()
                     ->label('Modifier')
-                    ->schema($this->accountFormSchema()),
+                    ->schema($this->accountFormSchema())
+                    ->visible(fn (User $record): bool => ! static::isAssistantUser() || $record->role !== User::ROLE_ADMIN)
+                    ->mutateDataUsing(fn (array $data, User $record): array => [
+                        ...$data,
+                        'role' => $record->role,
+                    ]),
                 DeleteAction::make()
                     ->label('Supprimer')
                     ->icon(Heroicon::OutlinedTrash)
-                    ->visible(fn (User $record): bool => $record->getKey() !== auth()->id()),
+                    ->visible(fn (User $record): bool => $record->getKey() !== auth()->id()
+                        && (! static::isAssistantUser() || $record->role !== User::ROLE_ADMIN)),
             ])
             ->emptyStateHeading('Aucun compte')
             ->emptyStateDescription('Créez un compte pour permettre à une personne de se connecter à l’administration.');
+    }
+
+    private static function isAssistantUser(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && $user->isAssistant();
     }
 
     /**

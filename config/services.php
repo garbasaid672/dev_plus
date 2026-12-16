@@ -49,4 +49,18 @@ return [
         'token' => env('MESSAGE_INTEGRATION_TOKEN'),
     ],
 
+    'fedapay' => [
+        'public_key' => env('FEDAPAY_PUBLIC_KEY'),
+        'secret_key' => env('FEDAPAY_SECRET_KEY'),
+        'webhook_secret' => env('FEDAPAY_WEBHOOK_SECRET'),
+        'base_url' => env('FEDAPAY_BASE_URL', 'https://api.fedapay.com/v1'),
+    ],
+    'whatsapp' => [
+        'verify_token' => env('WHATSAPP_VERIFY_TOKEN'),
+        'app_secret' => env('WHATSAPP_APP_SECRET'),
+        'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'graph_api_version' => env('WHATSAPP_GRAPH_API_VERSION', 'v17.0'),
+    ],
+
 ];

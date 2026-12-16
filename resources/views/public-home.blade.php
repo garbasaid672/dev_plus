@@ -61,6 +61,30 @@
                 </div>
             </section>
 
+            @if (collect($content['images'] ?? [])->contains(fn ($url): bool => filled($url)))
+                <section class="grid gap-6 sm:grid-cols-2">
+                    @foreach ([
+                        'hero_image' => 'Image principale',
+                        'abaya_image' => 'Image abaya',
+                        'fabric_image' => 'Image tissu',
+                        'perfume_image' => 'Image parfum',
+                        'scent_image' => 'Image ambiance parfum',
+                    ] as $imageKey => $imageLabel)
+                        @if (! empty($content['images'][$imageKey] ?? null))
+                            <figure>
+                                <img
+                                    src="{{ $content['images'][$imageKey] }}"
+                                    alt="{{ $imageLabel }}"
+                                    loading="lazy"
+                                    class="max-h-[28rem] w-full rounded-2xl object-cover"
+                                >
+                                <figcaption class="mt-2 text-center text-sm opacity-70">{{ $imageLabel }}</figcaption>
+                            </figure>
+                        @endif
+                    @endforeach
+                </section>
+            @endif
+
             @foreach ($content['blocks'] as $block)
                 <section class="rounded-3xl bg-white/80 p-6 shadow-sm sm:p-10">
                     @if (filled($block['title'] ?? null))

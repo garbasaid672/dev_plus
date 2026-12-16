@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Models\Order;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -14,6 +15,9 @@ use Filament\Tables\Table;
 class Portefeuille extends Page implements HasTable
 {
     use InteractsWithTable;
+    use UsesDashboardNavigationSettings;
+
+    protected static string $customNavigationKey = 'wallet';
 
     protected static ?string $navigationLabel = 'Wallet';
 

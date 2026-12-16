@@ -3,18 +3,21 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Parametres;
+use App\Http\Middleware\EnsureAssistantProfileCompleted;
+use App\Services\DashboardCustomization;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationItem;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -31,6 +34,15 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->brandName(fn (): string => app(DashboardCustomization::class)->all()['brand_name'])
+            ->renderHook(
+                PanelsRenderHook::BODY_START,
+                fn (): View => view('filament.partials.storefront-auth-header'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn (): View => view('filament.partials.storefront-auth-footer'),
+            )
             ->profile(Parametres::class, isSimple: false)
             ->navigationItems([
                 NavigationItem::make('Paramètres')
@@ -42,15 +54,27 @@ class AdminPanelProvider extends PanelProvider
                         filament()->getCurrentPanel()->generateRouteName('auth.profile'),
                     )),
             ])
+            ->font('Manrope')
             ->colors([
-                'primary' => Color::Blue,
+                'primary' => Color::hex(app(DashboardCustomization::class)->theme()['primary_color']),
+                'gray' => [
+                    50 => '#FAF8F4',
+                    100 => '#F8F6F1',
+                    200 => '#ECE7DD',
+                    300 => '#D8D0BE',
+                    400 => '#B4A88F',
+                    500 => '#6E685F',
+                    600 => '#5B564E',
+                    700 => '#454139',
+                    800 => '#2A2823',
+                    900 => '#141311',
+                    950 => '#0A0A0A',
+                ],
             ])
+            ->navigationGroups(array_values(app(DashboardCustomization::class)->all()['groups']))
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
@@ -69,6 +93,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                EnsureAssistantProfileCompleted::class,
             ]);
     }
 }

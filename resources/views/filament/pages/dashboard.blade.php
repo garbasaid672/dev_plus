@@ -230,5 +230,65 @@
                 </x-filament::section>
             </div>
         @endif
+
+        @if ($sections['featured_articles']['visible'] ?? false)
+            <div style="order: {{ $sections['featured_articles']['sort'] }}">
+                <x-filament::section
+                    :heading="$sections['featured_articles']['title']"
+                    :description="$sections['featured_articles']['description']"
+                >
+                    <div class="flex flex-col gap-4">
+                        @forelse ($recentPublishedArticles as $article)
+                            <div class="flex flex-wrap items-center gap-4 border-b border-gray-100 pb-4 last:border-b-0 last:pb-0 dark:border-gray-800 animate-slide" style="--delay: {{ $loop->index * 100 }}ms">
+                                @if ($article->coverUrl())
+                                    <img src="{{ $article->coverUrl() }}" alt="{{ $article->title }}" class="h-16 w-20 rounded-lg object-cover">
+                                @else
+                                    <div class="flex h-16 w-20 items-center justify-center rounded-lg bg-[#ECE7DD] text-[10px] uppercase tracking-wider text-[#6E685F] dark:bg-white/10 dark:text-gray-400">
+                                        Sans photo
+                                    </div>
+                                @endif
+                                <div class="min-w-0 flex-1">
+                                    <a href="{{ $articlesUrl }}" class="flex flex-wrap items-center gap-2">
+                                        <p class="font-medium text-gray-950 dark:text-white">{{ $article->title }}</p>
+                                        @if ($article->is_featured)
+                                            <span class="rounded-full bg-[#D4AF7C]/20 px-2.5 py-1 text-xs font-medium text-[#97764C] dark:text-[#E3C695]">À la une</span>
+                                        @endif
+                                    </a>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                                        {{ $article->category?->name }}
+                                        @if ($article->published_at)
+                                            · Publié le {{ $article->published_at->format('d/m/Y') }}
+                                        @endif
+                                    </p>
+                                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                                        <input
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            wire:model="articlePhotoUploads.{{ $article->getKey() }}"
+                                            aria-label="Nouvelle photo pour {{ $article->title }}"
+                                            class="text-xs text-gray-700 file:mr-2 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-1.5 dark:text-gray-300 dark:file:bg-white/10"
+                                        >
+                                        <x-filament::button
+                                            type="button"
+                                            size="sm"
+                                            color="gray"
+                                            wire:click="updateArticlePhoto({{ $article->getKey() }})"
+                                            :disabled="empty($articlePhotoUploads[$article->getKey()] ?? null)"
+                                        >
+                                            Changer la photo
+                                        </x-filament::button>
+                                    </div>
+                                    @error("articlePhotoUploads.{$article->getKey()}")
+                                        <span class="text-sm text-danger-600">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                        @empty
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Aucun article publié pour le moment.</p>
+                        @endforelse
+                    </div>
+                </x-filament::section>
+            </div>
+        @endif
     </div>
 </x-filament-panels::page>

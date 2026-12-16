@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Articles;
 
+use App\Filament\Concerns\UsesDashboardNavigationSettings;
 use App\Filament\Resources\Articles\Pages\ManageArticles;
 use App\Models\Article;
 use BackedEnum;
@@ -23,10 +24,16 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ArticleResource extends Resource
 {
+    use UsesDashboardNavigationSettings;
+
+    protected static string $customNavigationKey = 'articles';
+
     protected static ?string $model = Article::class;
 
     protected static ?string $navigationLabel = 'Articles';
@@ -134,6 +141,8 @@ class ArticleResource extends Resource
 
     public static function table(Table $table): Table
     {
+        $homepageIds = Article::homepageArticleIds();
+
         return $table
             ->columns([
                 ImageColumn::make('photo')
@@ -149,6 +158,16 @@ class ArticleResource extends Resource
                     ->suffix(' '.config('shop.currency', 'FCFA'))
                     ->sortable(),
                 IconColumn::make('is_featured')->label('Phare')->boolean(),
+                TextColumn::make('on_homepage')
+                    ->label('Page d’accueil')
+                    ->badge()
+                    ->getStateUsing(fn (Article $record): string => (
+                        $record->status === 'published'
+                        && ($homepageIds !== []
+                            ? in_array($record->getKey(), $homepageIds, true)
+                            : $record->is_featured)
+                    ) ? 'Oui' : 'Non')
+                    ->color(fn (string $state): string => $state === 'Oui' ? 'primary' : 'gray'),
                 TextColumn::make('status')
                     ->label('Statut')
                     ->badge()
@@ -163,7 +182,23 @@ class ArticleResource extends Resource
                         'draft' => 'Brouillon',
                         'published' => 'Publié',
                     ]),
+                TernaryFilter::make('on_homepage')
+                    ->label('Sur la page d’accueil')
+                    ->queries(
+                        true: fn (Builder $query): Builder => $query->onHomepage(),
+                        false: fn (Builder $query): Builder => $query->where(function (Builder $query) use ($homepageIds): void {
+                            $query->where('status', '!=', 'published');
+
+                            if ($homepageIds !== []) {
+                                $query->orWhereNotIn('id', $homepageIds);
+                            } else {
+                                $query->orWhere('is_featured', false);
+                            }
+                        }),
+                    ),
             ])
+            ->emptyStateHeading('Aucun article pour le moment')
+            ->emptyStateDescription('Créez d’abord une catégorie dans Catalogue → Catégories, puis créez un article avec le statut « Publié » : il apparaîtra ici, sur la page d’accueil et dans le tableau de bord.')
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make(),
